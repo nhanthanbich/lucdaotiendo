@@ -8,7 +8,7 @@ Ba gói đồ họa được nạp tự động cùng lõi game, không còn là
 
 Để tránh chồng hình, Họa Đồ Giám nạp trước Pixel và giữ các móc ảnh nhân vật/quái; Pixel dùng móc phối hợp cho hai mẫu nhân vật, đồng thời giữ các quy tắc hiệu ứng/nhịp chiêu gốc. Skill 3D của Họa Đồ Giám vẫn tắt. Sơn Hà Đồ chỉ thay URL tile nền. Tài nguyên đồ họa nằm trong `assets/core-graphics` và được nạp từ cùng máy chủ.
 
-Ô Mã Quà Tặng nằm trong Cấu hình lõi. Mã `AM999` hiện có thể đổi thưởng một lần.
+Ô đổi quà nằm trong Cấu hình lõi; bấm mục chữ nhỏ để mở cửa sổ nhập.
 
 ## Chạy local
 
