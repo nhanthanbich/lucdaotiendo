@@ -4,8 +4,8 @@ import { HERO_PRESETS, HERO_HE, HERO_HE_TEN, heroNhom } from './hero_data.js';
 const MOD_ID = 'van_kiep_hoa_do_giam';
 const PIXEL_MOD_ID = 'do_hoa_pixel';
 const PIXEL_HEROES = [
-  { id: 'pixel_nam_phap', gender: 'nam', group: 'pixel', label: 'Thanh Lam Pháp Tu', description: 'Tạo hình Pixel · pháp tu', preview: '/mods/do_hoa_pixel/ui/than/nam_phap.webp' },
-  { id: 'pixel_nam_the', gender: 'nam', group: 'pixel', label: 'Lãng Khách Thể Tu', description: 'Tạo hình Pixel · thể tu', preview: '/mods/do_hoa_pixel/ui/than/nam_the.webp' },
+  { id: 'pixel_nam_phap', gender: 'nam', group: 'pixel', label: 'Thanh Lam Pháp Tu', description: 'Tạo hình Pixel · pháp tu', preview: '/assets/core-graphics/do_hoa_pixel/ui/than/nam_phap.webp' },
+  { id: 'pixel_nam_the', gender: 'nam', group: 'pixel', label: 'Lãng Khách Thể Tu', description: 'Tạo hình Pixel · thể tu', preview: '/assets/core-graphics/do_hoa_pixel/ui/than/nam_the.webp' },
   { id: 'game_original', gender: 'all', group: 'pixel', label: 'Ảnh gốc của game', description: 'Không thay tranh nhân vật chính' },
 ];
 const PIXEL_LEGACY_TO_HERO = { nam_phap: 'pixel_nam_phap', nam_the: 'pixel_nam_the', goc: 'game_original' };

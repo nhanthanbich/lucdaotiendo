@@ -4502,7 +4502,7 @@ _vkScope.VK_SKILLS_RAW = [["item.phong_quan_phu","Phong Quan Phù","Phong Quan P
               if (u) return u;
             } catch (_) {}
           }
-          return `/mods/${MOD_ID}/${rel}`;
+          return `/assets/core-graphics/${MOD_ID}/${rel}`;
         };
 
         // SINGLE PERSISTENT WEBGL CANVAS & STAGE FOR ENTIRE SESSION (100% iOS Safari / Android / PC safe!)

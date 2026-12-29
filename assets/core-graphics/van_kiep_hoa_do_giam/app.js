@@ -285,7 +285,7 @@ export function createMod({ base = '', remoteBase = '', version = '', localHashe
   const gocTheoId = new Map(); // mã quái → ảnh gốc, lấy TRƯỚC khi đăng ký ảnh mod vào tt.assets
   let chiLayGoc = false;       // bật khi cần ảnh gốc: các hàm đã vá trả thẳng kết quả của game
   const laUrlMod = (u) => typeof u === 'string' &&
-    ((!!webBase && u.startsWith(webBase + '/')) || u.includes(`/mods/${MOD_ID}/`) || u.startsWith('blob:'));
+    ((!!webBase && u.startsWith(webBase + '/')) || u.includes(`/assets/core-graphics/${MOD_ID}/`) || u.startsWith('blob:'));
   function anhGoc(src) {
     let g = gocCua.get(src)?.();
     if (g) return g;
@@ -341,7 +341,7 @@ export function createMod({ base = '', remoteBase = '', version = '', localHashe
         if (localUrl) return localUrl;
       } catch {}
       if (webBase) return `${webBase}/${rel}${hRemote ? '?h=' + hRemote : ''}`;
-      return `/mods/${MOD_ID}/${rel}`;
+      return `/assets/core-graphics/${MOD_ID}/${rel}`;
     };
 
     return (rel) => {
