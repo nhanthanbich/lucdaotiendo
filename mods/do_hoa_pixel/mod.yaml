@@ -1,0 +1,701 @@
+# Do Hoa Pixel: ban gon, hai nhan vat dung tranh rieng. Khong doi luat, khong can mod khac.
+id: do_hoa_pixel
+name: Đồ Họa Pixel
+version: 1.1.1
+api_version: 1
+author: Mod cá nhân
+description: |
+  Trận đấu kiểu pixel cho hai nhân vật Thanh Lam Pháp Tu và Lãng Khách Thể Tu.
+  Quái, tu sĩ địch, linh thú dùng tranh của Vạn Kiếp Họa Đồ Giám (Thái Bình Dương).
+  Mỗi chiêu một cảnh riêng, nền trận theo vùng. Tạo hình Pixel được chọn chung trong bộ Tạo hình nhân vật của Vạn Kiếp.
+  Tắt Chiến Đấu Pixel khi dùng mod này. Chỉ đổi hình ảnh, không đổi luật chơi.
+options:
+  - key: tranh_quai
+    label: Tranh quái, tu sĩ địch, linh thú
+    hint: Tắt thì dùng ảnh gốc của game. Đổi xong nhớ tải lại.
+    type: bool
+    default: true
+  - key: nen_vung
+    label: Cảnh nền trận theo vùng
+    hint: Tắt thì luôn dùng nền hoàng hôn.
+    type: bool
+    default: true
+  - key: dap_khong
+    label: Bay lên thi pháp và đại chiêu
+    hint: Dành cho Thanh Lam Pháp Tu, chiêu phẩm 5 trở lên. Tắt thì mọi chiêu đứng bấm quyết.
+    type: bool
+    default: true
+  - key: tieng
+    label: Âm thanh pixel khi ra chiêu
+    hint: Tiếng 8-bit phát chồng lên âm thanh của game.
+    type: bool
+    default: false
+  - key: ho_than
+    label: Giữ hiệu ứng hộ thân khi còn hộ thuẫn
+    hint: Áp dụng cho chiêu thủ có hiệu ứng trên người. Tắt thì hiệu ứng tan ngay khi diễn xong.
+    type: bool
+    default: true
+script: main.js
+skill_effects:
+  # chieu khong co canh rieng
+  - name: true
+    cast: { image: fx/trong.png, duration: 900 }
+    hit: { image: fx/trong.png, duration: 600 }
+  # moi chieu mot canh, gom theo thoi luong
+  - skill: [chieu.kim_chung_trao]
+    cast: { image: fx/trong.png, duration: 500 }
+    hit: { image: fx/trong.png, duration: 1000 }
+  - skill: [item.huyen_thuy_chau, item.kim_chung_trao, item.bach_nguyet_cam, chieu.luu_ly_bich_chuong, chieu.lien_quan_tran]
+    cast: { image: fx/trong.png, duration: 550 }
+    hit: { image: fx/trong.png, duration: 950 }
+  - skill: [item.ngu_gia_dang_bai, item.cong_ton_thiet_moc_thuan, item.dang_bai, item.phieu_phong_bo, item.hau_tho_thuan]
+    cast: { image: fx/trong.png, duration: 600 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [item.phuong_thi_duc_hoa_cong, item.huyen_quy_thuan, item.quy_giap_thuan, item.doc_bi_cong, item.ban_thach_ho_the, item.green_vine_body_art, item.thuy_mac_ho_tran, item.tu_huyen_tran_ky, item.han_chung_trao, item.linh_van_dan_binh, chieu.bi_hi_thach_than, chieu.hoa_lan_thuy_quang, chieu.huyen_quy_tran_hai, chieu.thi_giap_ho_than, chieu.co_lan_ho_the, chieu.phuong_te_linh_quang, chieu.thach_bi_ngung, chieu.chi_van_ho_the, chieu.dong_bi_ho_than, chieu.hoa_nham_giap, chieu.han_bang_giap, chieu.kim_giap_ngung, chieu.quy_giap_thu, chieu.hung_thiet_chuong, chieu.hat_giap_tho, chieu.xa_huong_hoa_kim_than, chieu.linh_quang_ho_the]
+    cast: { image: fx/trong.png, duration: 650 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.chuyen_luan_thuan, item.nam_cung_hoa_phong_thu, item.huyen_thiet_ho_uyen, item.thanh_moc_thuan, item.bich_thuy_hoi_xuan, item.thiem_to_cong, item.xich_huyet_thuan, item.pha_tran_co, item.tung_van_quyet, item.thanh_ngoc_tran_chi, item.quy_anh_bo, chieu.thuy_linh_hoi_luu, chieu.co_tan_gia_thien]
+    cast: { image: fx/trong.png, duration: 700 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.ha_hau_thu_tho_quyet, item.loi_giap_quyet, item.phieu_nhu_bo, item.khoi_loi_hien_than, item.dong_bi_thiet_cot, item.thunder_quake_art, item.hac_sat_thi_giap, item.kim_dao_hien_linh, chieu.thanh_loan_hoi_xuan, chieu.bat_hu_thi_than, chieu.ho_the_chan_khi, chieu.thoi_lau_dao_luu]
+    cast: { image: fx/trong.png, duration: 750 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.thuong_quan_xa_tac_an, item.me_tung_bo, item.hau_tho_kim_cang_an, item.luu_thuy_khuc, item.ho_than_phu_sach, item.bich_truc_phan_chan, chieu.thao_thiet_hoa_thuc, chieu.thon_hon_bo_than, chieu.tran_nhan_trung_khai, chieu.thanh_moc_hoi_xuan, chieu.tho_don_tang_linh, chieu.yeu_huyet_tai_sinh]
+    cast: { image: fx/trong.png, duration: 800 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.bach_thao_ho_lo, item.kim_lu_ngoc_y]
+    cast: { image: fx/trong.png, duration: 800 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.huyen_bang_bao_kinh]
+    cast: { image: fx/trong.png, duration: 800 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.u_hon_chi, chieu.tan_kiem_tram, chieu.thi_khoi_bao, chieu.phong_anh_tap]
+    cast: { image: fx/trong.png, duration: 850 }
+    hit: { image: fx/trong.png, duration: 650 }
+  - skill: [item.kim_cang_phap_luan, item.thon_phach_cong]
+    cast: { image: fx/trong.png, duration: 850 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.bich_lien_ho_phap]
+    cast: { image: fx/trong.png, duration: 850 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.huyen_vu_thuan]
+    cast: { image: fx/trong.png, duration: 850 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [chieu.thiet_thuan_tran]
+    cast: { image: fx/trong.png, duration: 850 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [item.mo_dung_thanh_phong_kiem, item.liet_hoa_dao, item.khai_son_dao, item.kinh_loi_chi, item.liet_diem_chuong, item.thanh_xa_cham, item.huyet_anh_chi, item.huyet_hoa_cham, item.xuan_thu_but, chieu.hoe_can_thu, chieu.phi_xoa, chieu.lac_duong_san, chieu.bang_phong_nhan, chieu.vien_nem_da]
+    cast: { image: fx/trong.png, duration: 900 }
+    hit: { image: fx/trong.png, duration: 600 }
+  - skill: [item.bi_hi_tran_bi, item.thuc_khoi_chi, item.han_mai_tich_han_phu]
+    cast: { image: fx/trong.png, duration: 900 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.tang_kieu_quyet, item.da_hanh_quyet, item.tinh_phuong_ho_tran]
+    cast: { image: fx/trong.png, duration: 900 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [chieu.thiet_bich_thu]
+    cast: { image: fx/trong.png, duration: 900 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.ha_hau_lac_nhan_dao, item.nguy_thi_pha_ta_kinh, item.am_anh_toa, item.thiet_lien_tien, item.bon_loi_chuy, item.moc_dang_tac, item.khon_thu_tac, item.bon_thach_quyen, item.khoi_loi_ban, item.phong_hau_thu, item.tu_ly_tien, item.hu_thuy_chuong, item.thiet_kiem, item.thanh_phong_kiem, item.thanh_suong_kiem, item.huyet_bao_chi, item.thu_huyet_tram, item.thuc_huyet_liem, item.khai_mong_thu, item.thanh_truc_gioi_xich, item.thiet_tich_truong, item.toai_phach_chi, item.khai_bi_quyen, item.gale_shadow_palm, item.crimson_blood_fist, item.phuc_ho_quyen, item.am_thi_trao, item.thi_doc_am_chuong, chieu.ly_long_vi_tao, chieu.ly_long_uy, chieu.thi_doc_trao, chieu.u_thuy_trao, chieu.kim_tam_phe_tam, chieu.bach_cot_mau, chieu.am_qua_thu, chieu.huyet_anh_phan_quang, chieu.cot_thuong_hoanh_tao, chieu.thoi_nhai_chuong, chieu.tuyet_lien_han_quang, chieu.toan_phong_nhan, chieu.loi_xa_tien, chieu.bang_phach_han_quang, chieu.vu_anh_kich, chieu.co_an_kich, chieu.kich_moc_loi_chi, chieu.than_thuc_tran_ap, chieu.kiem_khi_tung_hoanh, chieu.dao_moc_tram, chieu.vo, chieu.ngu_dinh_ba, chieu.loi_van_trao, chieu.sa_don_tap, chieu.kim_cuong_phuc_ma, chieu.don_dia_thau_tap, chieu.ly_anh_phac]
+    cast: { image: fx/trong.png, duration: 950 }
+    hit: { image: fx/trong.png, duration: 550 }
+  - skill: [item.bach_thu_cuong_hong, item.thi_no_chu]
+    cast: { image: fx/trong.png, duration: 950 }
+    hit: { image: fx/trong.png, duration: 650 }
+  - skill: [item.thai_hoa_quyet, item.thanh_tuyen_phu, item.thiet_khoi_thu_quan]
+    cast: { image: fx/trong.png, duration: 950 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.kim_than_phap_tuong, item.bich_ba_linh_tan, item.thieu_hon_quyet, item.co_minh_chan_quyet, item.bat_dong_minh_vuong_kinh, chieu.anh_don]
+    cast: { image: fx/trong.png, duration: 950 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.tuyet_lien_thien_truong]
+    cast: { image: fx/trong.png, duration: 950 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.nham_bich_phu]
+    cast: { image: fx/trong.png, duration: 950 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.bach_thao_duoc_su, item.thu_trieu_cot_co, item.doc_co_co_hong_kiem, item.dich_thi_loc_giac_cung, item.ma_thi_truy_phong_tien, item.lieu_thi_phat_lieu_thu, item.mo_dung_pha_quan_kiem, item.hoang_phu_le_phap_chuong, item.chu_gia_xich_tuoc_chi, item.lac_hon_an, item.minh_anh_chuong, item.thuc_phach_trao, item.u_minh_dinh, item.phe_hon_tien, item.han_vu_chuong, item.huyen_bang_chi, item.han_bang_chuong, item.bang_kinh_ho_than_quyet, item.han_thiet_dao, item.hoa_duoc_dong, item.ly_hoa_hoan_dao, item.ung_trao_cong, item.phong_huyet_thu, item.man_hoang_cot_mau, item.tan_loi_thu, item.loi_hoa_pha_ta_chuong, item.phong_loi_kich, item.te_loi_cham, item.loi_am_an, item.trien_ti_thu, item.thanh_tung_cham_quyet, item.xa_doc_tieu, item.bich_lan_doc_cham, item.cuu_tiet_truc_tien, item.tao_diep_cuoc, item.thau_phong_cau, item.truy_phong_tieu, item.thiet_sa_chuong, item.dia_sat_dinh, item.bac_minh_han_thuong, item.thau_cot_cham, item.cot_thu, item.lang_nha_chuy, item.huyet_lang_chuy, item.chu_ty_vong, item.thien_chu_vong, item.ho_vi_phat, item.giao_can_cung, item.ho_cot_dao, item.phuoc_tien_tac, item.pha_giap_toan, item.ngu_thu_an, item.nhiep_hach_thuat, item.nhiep_hon_thuat, item.am_hon_cham, item.chieu_hon_linh, item.khu_khoi_thuat, item.khoi_ti_thoa, item.van_thu_te_minh, item.ngu_thu_hoan, item.thu_thi_an, item.thi_vuong_hieu_lenh, item.thi_cot_tien, item.duong_thi_quan, item.thu_co_an, item.truy_hon_tieu, item.doan_hau_chuy, item.dang_la_thu, item.doan_truong_chi_phap, item.phich_lich_dan_lo, item.hac_sa_doc_chuong, item.thuc_giap_tan, item.phe_tam_doc_chi, item.doc_hat_cong, item.ngo_cong_cau, item.hu_cot_ma_trao, item.hoi_mau_thuat, item.phi_thoa_thuat, item.bang_co_ngoc_cot, item.dien_mau_quyet, item.long_phuong_hong_chuc, item.that_thai_hong_lang, item.dung_kim_thu, item.toi_hoa_chuy, item.toai_giap_loi_toa, item.hoa_van_kiem_phap, item.trong_nhac_kiem_phap, item.thanh_van_kiem_quyet, item.tich_da_kiem_quyet, item.lac_tuyet_kiem_quyet, item.thu_thuy_kiem_quyet, item.phan_nhac_kiem_quyet, item.tich_hon_kiem, item.tu_kim_phi_kiem, item.huyet_thu_an, item.huyet_diem_ma_trao, item.cau_hon_toa, item.hoa_huyet_dai_phap, item.huyet_trao_cong, item.te_huyet_chuong, item.ngung_huyet_thuat, item.am_cot_kiem, item.huyet_dang_tien, item.hoang_chung_nhiep_phach, item.tung_moc_cam, item.thanh_truc_tieu, item.han_nguyet_dich, item.nhiep_hon_linh, item.quan_tu_kiem, item.kim_cuong_chuong, item.su_tu_hong, item.hang_ma_chuong, item.ap_son_phu_quyet, item.ngung_thuy_phu_quyet, item.xich_viem_phu, item.han_bang_phu, item.dao_moc_phu_kiem, item.khon_hon_chu, item.han_phach_chu, item.bach_cot_dich, item.cau_hon_tac, item.khoc_tang_bong, item.huyet_hon_linh, item.cam_long_thu, item.binding_water_hand, item.liet_dia_quyen, item.frost_tide_fist, item.swift_gale_kicks, item.toai_thach_quyen_sao, item.khai_son_chuy, item.huyen_thiet_quyen_sao, item.that_tinh_quan_dinh, item.thuy_kinh_tran_ban, item.hoa_dan_phu, item.canh_kim_phu, item.dan_loi_phu, item.thanh_phong_phu, item.tu_tieu_loi_phu, item.doan_sinh_huyet_dao, item.kim_cuong_hang_ma_chuong, item.luu_van_kiem_phap, item.tu_cot_doc_cham, item.van_dao_phuc_ma_chuong, item.ngan_thien_chan_phach, item.luu_lien_doan_giap, item.lien_hoa_phi_hoan, item.vu_yen_xung_tran, item.kim_suong_pha_thuan_chuy, item.mi_anh_toa_tam_dao, item.nghich_trieu_quyen, item.dan_hoa_chi, item.doan_mai_te_kich, item.thai_mai_toa_lien, item.bach_tuyet_kiem, item.bich_ngoc_ngung_doc_chi, item.hac_anh_phan_khong, item.phuc_ma_kim_cuong_quyen, item.am_diem_han_thi_chuong, item.bach_nguyet_toai_am, item.liet_an_nhan, item.loi_vu_xuyen_van, item.tien_phach_phu_but, item.thuy_hac_kinh_khong, item.thuy_hoa_giao_kiem, item.vinh_trieu_kiem, chieu.huy_xich_han, chieu.huy_luc_tuc_trien, chieu.bi_hi_phu_bi, chieu.trao_phong_ngu_phong, chieu.trao_phong_truong_khieu, chieu.liet_diem_trac, chieu.tat_phuong_doc_tuc, chieu.quy_nguu_loi_giac, chieu.quy_nguu_loi_de, chieu.quy_nguu_loi_hong, chieu.toan_nghe_yen_hoa, chieu.toan_nghe_su_hong, chieu.phi_liem_quyen_phong, chieu.phi_liem_phong_toa, chieu.cuu_anh_thuy_hoa, chieu.cuu_anh_liet_diem, chieu.cuu_anh_de_khoc, chieu.cung_ky_phe_thien, chieu.cung_ky_hung_si, chieu.thao_thiet_thon_phe, chieu.thao_thiet_hap_linh, chieu.hoa_lan_giac_xung, chieu.huyen_quy_xa_vi, chieu.huyen_quy_dao_quyen, chieu.hoa_loan_xich_vu, chieu.thanh_loan_vu_tien, chieu.thanh_loan_minh, chieu.loc_thuc_dao_ca, chieu.thien_cau_thuc_nhat, chieu.dao_ngot_hoanh_xung, chieu.am_phong, chieu.nhiep_hon, chieu.quy_khoc, chieu.oan_niem_trien_than, chieu.tram_thuy_phuoc, chieu.toai_thach_trao, chieu.hac_tran_phun, chieu.co_doc_xam_mach, chieu.van_co_phe_than, chieu.mi_anh_me_hon, chieu.u_hoa_ho_dang, chieu.tan_dao_tram, chieu.kho_huyet_trao, chieu.xich_dia_thien_ly, chieu.han_khi_phan_tam, chieu.van_hon_phe, chieu.thuc_linh_quy_trao, chieu.khien_tuc_tram_uyen, chieu.toai_cot_phi_tien, chieu.am_sat_tram, chieu.thi_than_chang, chieu.phe_huyet_trao, chieu.thi_mao_trien, chieu.thi_dang_phuoc, chieu.han_thi_trao, chieu.quy_trao_dao_tam, chieu.phi_thi_phoc_kich, chieu.huyet_chu, chieu.bach_quy_da_hanh, chieu.u_minh_tran_hon, chieu.ho_danh_me_lo, chieu.hai_vu_me_chu, chieu.dieu_hon_thang, chieu.liem_bo_trien, chieu.han_phach_khieu, chieu.quan_cai_ap, chieu.quy_hoa_trien, chieu.hu_nha_giao, chieu.hong_cai_phe_huyet, chieu.hon_phe, chieu.hoang_huyet_bao_no, chieu.yeu_uy_chan_nhiep, chieu.chien_ky_quyen_van, chieu.thanh_dang_kich, chieu.thanh_dang_phuoc, chieu.thuc_hoa_thon_phe, chieu.doc_phan_phun, chieu.am_moc_trui, chieu.hoe_am_trien_hon, chieu.co_thu_cu_chi, chieu.ban_can_phuoc, chieu.van_can_xuyen_dia, chieu.thu_hai_tran_ap, chieu.dong_diep_phan_phong, chieu.lien_tu_xa, chieu.man_da_me_hon, chieu.toai_nham_bao, chieu.tran_mo_quyen, chieu.thach_hoa_nhan, chieu.liet_son_quyen, chieu.ngoc_mang_cham, chieu.ngoc_toai_tinh_mang, chieu.can_tu_tien, chieu.duoc_huong_me_than, chieu.chi_nhan_phi_toa, chieu.kinh_mang_pha, chieu.co_kinh_chieu_hon, chieu.dinh_hoa_phan, chieu.cu_dinh_tran, chieu.hong_chung_chan_hon, chieu.thuy_hau_trao, chieu.lang_dao_kich, chieu.xich_diem_trao, chieu.hoa_tinh_bao_liet, chieu.nham_tuong_quyen, chieu.dung_nham_phun_dung, chieu.toan_phong_quyen, chieu.loi_vong, chieu.loi_bao_pha, chieu.huyen_bang_phong, chieu.me_vu_toa, chieu.chuong_doc_man_thien, chieu.doc_vu_trien, chieu.bao_tu_phun, chieu.sa_bao_kich, chieu.luu_sa_ham, chieu.hoa_linh_phe, chieu.hoa_linh_bao, chieu.kinh_cuc_thich, chieu.thanh_truc_thu, chieu.truc_diep_phi_dao, chieu.dao_hoa_phi_vu, chieu.tung_cham_vu, chieu.con_thach_xung, chieu.bi_van_tran, chieu.huyet_ngoc_phe_tam, chieu.kim_tien_tieu, chieu.dong_tien_toa, chieu.co_an_tran_son, chieu.cau_loi_lien_bao, chieu.tuyet_son_ap_dinh, chieu.han_nguyet_quang, chieu.tan_liem_tram, chieu.thao_thang_phuoc, chieu.tan_cot_thich, chieu.phe_kim_giao, chieu.xuyen_giap_dot, chieu.van_trung_phe_kim, chieu.doc_nha_giao, chieu.chu_ti_phuoc, chieu.huyet_co_toan, chieu.thien_tam_phuoc, chieu.huyet_van_cham, chieu.huyet_sao_quan_phe, chieu.huynh_loi_cham, chieu.van_huynh_dan_loi, chieu.han_tam_phuoc, chieu.diep_duc_phong_nhan, chieu.nghi_quan_phe_hon, chieu.loan_phach_dao, chieu.khai_son_phu, chieu.thach_hoi_phan, chieu.doat_menh_tieu, chieu.hac_ho_dao_tam, chieu.loan_quyen, chieu.tiem_thuy_thich, chieu.phac_dao_tram, chieu.thiet_xich_toa, chieu.truy_phong_cuoc, chieu.truong_thuong_thich, chieu.liet_duong_tram, chieu.ho_tieu_con, chieu.thuy_hoa_con, chieu.tu_xuan_dao, chieu.tram_ma_dao, chieu.bat_kiem_thuc, chieu.nhat_tuyen_thien, chieu.phong_hau_thich, chieu.truy_menh_no, chieu.cau_liem_toa, chieu.mai_hoa_lac, chieu.thuc_cot_co, chieu.huyet_co_bao, chieu.dao_hoa_chuong, chieu.bo_thu_giap, chieu.thien_ti_khien, chieu.thi_sat_chuong, chieu.moc_ty_kich, chieu.co_quan_tien, chieu.dong_quyen_oanh, chieu.toa_cot_xich, chieu.trieu_tich_an, chieu.co_chien_tram, chieu.thiet_nha_giao, chieu.dong_hac_trac, chieu.hac_vu_phi_dao, chieu.huyet_sat_trao, chieu.ngu_doc_chuong, chieu.doat_phach_chi, chieu.phun_tuu_hoa, chieu.doan_truong_cham, chieu.thiet_dich_liet_am, chieu.toai_ngoc_huyen_am, chieu.can_xe, chieu.gam_thet, chieu.lang_xe_nat, chieu.lang_vuong_hu, chieu.ho_mi_thuat, chieu.giao_han_tuc, chieu.thiem_chuong_khi, chieu.ho_uy_ap, chieu.ho_phac_sat, chieu.hat_doc_cham, chieu.vien_bat_chuoc, chieu.chu_to_troi, chieu.ung_bo_nhao, chieu.giao_han_trieu, chieu.giao_long_ngam, chieu.phu_dieu, chieu.hung_chan_dia, chieu.hat_sa_bao, chieu.ho_huyen_canh, chieu.phe_linh_trao, chieu.giac_dot, chieu.te_xuyen_giap, chieu.phong_vi_cham, chieu.huyen_diep_phan, chieu.bach_tuc_giao, chieu.hoa_toan_phun, chieu.tram_uyen_giao, chieu.kinh_lang, chieu.cu_khau_thon, chieu.hoa_vu_tien, chieu.huyet_buc_am_ba, chieu.kieu_minh, chieu.thien_lang_phe_nguyet, chieu.van_tuong_huyen_than, chieu.long_tuc_phuc_hai, chieu.con_bang_trien_si, chieu.ham_son_trong_chuong, chieu.bach_ho_liet_sat, chieu.cu_mang_thon_thien, chieu.van_ti_la_vong, chieu.thiem_thon_nguyet, chieu.hai_ca_me_hon, chieu.boi_son_tran_hai, chieu.hac_minh_cuu_cao, chieu.quan_nha_trac, chieu.thiet_kiem_toa, chieu.toai_giap_xi, chieu.da_kieu_de, chieu.huyen_duc_phe_hon, chieu.huyen_am_chan]
+    cast: { image: fx/trong.png, duration: 1000 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tien_dan_ho_menh_quyet, item.lac_thien_bat_dong_than]
+    cast: { image: fx/trong.png, duration: 1000 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.hoi_am_thuan, chieu.tan_hinh_tu_linh]
+    cast: { image: fx/trong.png, duration: 1000 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [chieu.lieu_thuong]
+    cast: { image: fx/trong.png, duration: 1000 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.loi_nguc_quyet, chieu.loan_tam_khuc]
+    cast: { image: fx/trong.png, duration: 1004 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.xich_tuoc_phu_luc, item.dao_hai_chuy, item.u_hon_phu, item.thai_chung_doat_tinh, chieu.am_phu_phuoc, chieu.la_vong_phuoc, chieu.thiet_cot_phien]
+    cast: { image: fx/trong.png, duration: 1014 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tam_hoi_chung_kiem, chieu.ly_long_hanh_vu, chieu.u_minh_dan_hon]
+    cast: { image: fx/trong.png, duration: 1023 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tu_dien_thoa, item.tho_phong_sao, item.quy_phong_quyet, item.van_dao_thu_doat]
+    cast: { image: fx/trong.png, duration: 1033 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.huyet_anh_dao, item.truy_menh_an, item.u_chung_khu_thi_lenh, item.hac_van_toa_xa_lien, chieu.phong_lang_doc_vuc, chieu.ngu_doc_vu, chieu.khu_thu_tien]
+    cast: { image: fx/trong.png, duration: 1042 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [chieu.phap_thuat, chieu.pha_quan_kich]
+    cast: { image: fx/trong.png, duration: 1050 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.u_anh_mac, item.kim_dao_khu_khoi_lenh]
+    cast: { image: fx/trong.png, duration: 1050 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.ngoc_lo_binh, item.huyet_thi_phan_chu, item.kho_moc_phung_xuan_quyet, item.hau_tho_duoc_dinh, item.sinh_co_phu, item.thich_khong_thien_dinh, item.thiet_thu_than, item.tu_kim_lien_dinh]
+    cast: { image: fx/trong.png, duration: 1050 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.cuu_mai_ho_son_ky]
+    cast: { image: fx/trong.png, duration: 1050 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.me_hon_huong_quyet, item.chan_hon_loi_phap, item.liet_diem_phu, item.co_lan_ngoc_tieu]
+    cast: { image: fx/trong.png, duration: 1052 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.liet_duong_than_kich, item.tu_phong_dai, item.thong_ty_kim_con, item.bach_co_phe_than, chieu.lan_hoa, chieu.bang_lang_trui]
+    cast: { image: fx/trong.png, duration: 1061 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thanh_bang_boi, item.vo_thuong_thu, item.thanh_nguyet_toa, item.phuong_linh_kiem, item.tinh_ta_dan_kiem, chieu.tat_phuong_lieu_nguyen, chieu.hoa_lan_tinh_the, chieu.hoa_loan_phan_thien, chieu.van_kiem_tang_hon, chieu.minh_hoa_phan_hon, chieu.am_ba_chan, chieu.lang_hu_goi_ban, chieu.huyen_hoa]
+    cast: { image: fx/trong.png, duration: 1071 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.lien_hoan_loi_chau, item.doc_diem_lo, item.huyen_bang_phu, item.huyen_vu_doi_son_quyen, chieu.uyen_thuy_toan, chieu.co_quan_lien_no, chieu.lac_thach_kich]
+    cast: { image: fx/trong.png, duration: 1080 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.dong_phuong_han_nguyet_chi, item.huyet_co_bi_kinh, item.cuu_cung_tran_quyet, item.tu_cot_thuc_giap_cong, item.long_boi_trong_kiem, item.giao_huyet_doc_trao, item.tien_phach_tran_hon_phu, chieu.thi_phan_yen, chieu.bang_tuyet_vu, chieu.van_doc_phe_tam]
+    cast: { image: fx/trong.png, duration: 1090 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.phi_diep_thu, item.thu_linh_phu, item.hoa_van_chuong, item.quy_hoa_chu, item.kinh_loi_kiem, item.cot_lao_khon_hon]
+    cast: { image: fx/trong.png, duration: 1100 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tich_long_chan_hong, item.than_ha_xung_tran_hong]
+    cast: { image: fx/trong.png, duration: 1100 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.bat_bao_kim_chung, item.thiet_ti_dinh_khoi, item.thu_vuong_tu_uy, item.van_doc_kim_than, item.long_tuong_ba_the, item.thanh_ngoc_tinh_phu]
+    cast: { image: fx/trong.png, duration: 1100 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.lau_gia_truc_lung, item.liet_duong_kiem_dien, item.thao_tac_hich, item.phuong_vu_thien_phuong, chieu.lac_hon_linh]
+    cast: { image: fx/trong.png, duration: 1109 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.chan_dia_quyet, item.huyet_vu_thuat, chieu.thi_doc_thuc_cot]
+    cast: { image: fx/trong.png, duration: 1119 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.vu_van_thiet_ky_thuong, item.thien_ha_kiem, chieu.thi_sat_vu, chieu.huyet_hai_phien_dao, chieu.giang_trieu_quyen]
+    cast: { image: fx/trong.png, duration: 1128 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hoang_phu_tran_quoc_dinh, item.kim_giao_tien, item.phi_cham_phu, item.ngan_hac_kiem, chieu.song_cau_lien_tram]
+    cast: { image: fx/trong.png, duration: 1138 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.khon_thach_tran_ky, item.me_vu_tran_ky, item.thuong_lang_phu, item.lien_chau_loi_phu, item.doan_truong_phu, item.uyen_uong_song_dao, item.phe_than_huyet_chuong, chieu.huyet_anh_doat_menh]
+    cast: { image: fx/trong.png, duration: 1147 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ha_tien_te_the_kinh]
+    cast: { image: fx/trong.png, duration: 1150 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.van_thu_trieu_phong]
+    cast: { image: fx/trong.png, duration: 1150 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [chieu.khoi_ti_ho_chu, chieu.thien_lai_tinh_tam]
+    cast: { image: fx/trong.png, duration: 1150 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.phong_hoa_phien, item.toa_long_thu, item.thu_thu_phu, item.thiet_phach_ban, item.phan_am_moc_ngu, item.tu_kim_bat_vu, chieu.am_hoa_phan_hai, chieu.ngu_hanh_phong_an, chieu.an_van_phong_mach, chieu.ngu_loi]
+    cast: { image: fx/trong.png, duration: 1157 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.huyet_tri_ky, item.toai_cuong_loi_mau, item.huyet_anh_thu, chieu.van_nien_han_phong]
+    cast: { image: fx/trong.png, duration: 1166 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thanh_lien_phien, item.hoi_phong_chuong, item.huyet_nguyet_liem, item.van_hai_kiem_tran, chieu.hac_canh_quat]
+    cast: { image: fx/trong.png, duration: 1176 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hap_phong_ho, item.phi_lan_tieu, item.thi_sat_trao, item.thi_vuong_quyen, item.thi_du_dang, item.me_tung_toa_co_tran, item.trieu_am_toai_thach_quyen]
+    cast: { image: fx/trong.png, duration: 1185 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.khon_hon_phien, item.trien_xa_thu, item.phan_quan_but, item.dan_ha_liet_diem_quyet, item.hoa_duyen_kim_bat]
+    cast: { image: fx/trong.png, duration: 1195 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [chieu.huyet_o_an]
+    cast: { image: fx/trong.png, duration: 1200 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.co_huyet_phan_bo, item.nhan_nghia_quyet, item.canh_trieu_ngan_chung]
+    cast: { image: fx/trong.png, duration: 1200 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.am_anh_thuc_hon, item.kim_dao_thien_truong]
+    cast: { image: fx/trong.png, duration: 1200 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [chieu.huyet_te]
+    cast: { image: fx/trong.png, duration: 1200 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.toai_phach_thu, item.tuyet_bang_kiem, item.thi_hoang_an, item.nghe_thuong_mi_vu, item.bich_lan_quy_dang, item.mong_ti_khoi_tuyen, item.an_khoi_dot_sat]
+    cast: { image: fx/trong.png, duration: 1204 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.lien_co_no, item.doc_thich_phu]
+    cast: { image: fx/trong.png, duration: 1214 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hoi_trieu_hoan, item.loi_viem_bao_chuong, item.huyet_mang_kinh, item.am_hoe_con, item.van_tinh_phu_vu]
+    cast: { image: fx/trong.png, duration: 1223 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thuong_lan_kiem, item.phuong_vu_tran_ky, chieu.thien_loi_giang, chieu.dan_loi_quan_dinh, chieu.lien_hoan_kiem]
+    cast: { image: fx/trong.png, duration: 1233 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.co_dinh, item.ngu_loi_phu, chieu.van_kiem_quy_tong]
+    cast: { image: fx/trong.png, duration: 1242 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [chieu.phich_lich_dan, chieu.xa_doc_vu]
+    cast: { image: fx/trong.png, duration: 1250 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.phuc_thu_an_quyet, item.tu_huyet_ho_lo, item.dai_bi_chu, item.thuy_hac_cuu_am_tieu]
+    cast: { image: fx/trong.png, duration: 1250 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.ngung_huyet_chau, item.tu_lien_hoa_doc_thu]
+    cast: { image: fx/trong.png, duration: 1250 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.vo_anh_ngoa, item.thiet_huyen_ty_ba, item.tu_huyen_me_tran, item.thai_duong_kim_luan, chieu.van_huyet_quy_tong]
+    cast: { image: fx/trong.png, duration: 1252 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tu_mau_phi_hoan, item.van_tam_nghien, item.toai_giap_phu, item.thuc_cot_phu, item.hoi_lo_luyen_doc_quyet, item.thau_thien_huyet_thu, item.tuyet_lac_mai_kiem, item.van_khoi_trieu_tong, chieu.nguyen_to_bao_tau, chieu.kim_ti_phuoc, chieu.toa_hon_ti, chieu.khien_ti_co]
+    cast: { image: fx/trong.png, duration: 1271 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tu_ma_kim_toan_ban, item.doat_sinh_cau, item.bang_phach_than_cham, item.xich_diem_ho_lo, item.toai_thach_chau, chieu.doat_linh_cam_am]
+    cast: { image: fx/trong.png, duration: 1280 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.doan_kim_liet_thu, chieu.doat_bao_chi, chieu.cuu_diep_am_lang]
+    cast: { image: fx/trong.png, duration: 1290 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.loi_dinh_lenh, item.huyet_nguc_cot_dao, item.tran_ai_kiem_tran, chieu.sat_chieu, chieu.thiet_toan_ban, chieu.tran_pham_phu, chieu.phe_tam_co, chieu.mi_nhan_cau_hon, chieu.co_quan_no, chieu.hong_tu_trien_ti]
+    cast: { image: fx/trong.png, duration: 1300 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.huyet_than_tai_tao, item.tinh_ue_phu_but]
+    cast: { image: fx/trong.png, duration: 1300 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [chieu.ngu_thu_hong, chieu.ngu_thi_chu]
+    cast: { image: fx/trong.png, duration: 1300 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.ban_son_an, item.hai_ngan_tran_phu]
+    cast: { image: fx/trong.png, duration: 1309 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.am_trieu_chuong, item.thua_anh_kiem, item.ngan_ti_khien_hoan, item.thien_dang_toa_long_quyet, item.thich_khong_thien_truong, item.tan_an_tran_ky, chieu.van_oan_trien_than]
+    cast: { image: fx/trong.png, duration: 1319 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.luu_van_phi_kiem, chieu.nguu_mao_cham, chieu.van_hoa_doat_nguyen, chieu.chan_dia_oanh]
+    cast: { image: fx/trong.png, duration: 1328 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.phuong_cau_hoang_quyet, item.van_hu_kiem, item.quy_xa_trien_thu, chieu.quy_anh_trien_than]
+    cast: { image: fx/trong.png, duration: 1338 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.that_bo_doc_kiem, item.pha_quan_phu, item.bach_mai_khon_tran_ban, item.ngoc_toai_doc_bao]
+    cast: { image: fx/trong.png, duration: 1347 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.giao_boi_ngoc_tran, item.huyet_giap_ma_cong]
+    cast: { image: fx/trong.png, duration: 1350 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.han_suong_toa, item.me_tinh_kinh, item.la_han_kim_chau, item.kim_dao_doat_am, item.mai_hoa_bao_phu]
+    cast: { image: fx/trong.png, duration: 1357 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_doc_phien, item.lac_anh_cham, item.quy_than_phu_the, item.am_binh_phu]
+    cast: { image: fx/trong.png, duration: 1366 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.au_duong_linh_xa_thu, item.tuyet_menh_thu, item.tu_kim_dan_lo, item.nhiep_hon_dai_phap, item.ma_ho_doat_huyet_trao, item.phuong_duc_doat_khi, item.huyet_dang_toa_cot, item.cuu_cot_cau_hon, chieu.thien_ma_mi_vu, chieu.van_quan_dap]
+    cast: { image: fx/trong.png, duration: 1376 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.kho_mach_chi, item.tuy_huong_phong_linh, item.cuu_tieu_phong_phu, item.thien_ngoc_doc_ho]
+    cast: { image: fx/trong.png, duration: 1385 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_co_no, item.minh_vu_kiem_quyet, item.tuyet_dao_phong_son_tran, chieu.han_vu_tien]
+    cast: { image: fx/trong.png, duration: 1395 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thanh_xa_phu, item.quy_tinh_dang, chieu.minh_kinh_cao_huyen, chieu.van_co_xuat_dong]
+    cast: { image: fx/trong.png, duration: 1400 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.gia_cat_bat_tran_ban, item.long_quyen_quyet]
+    cast: { image: fx/trong.png, duration: 1404 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.phong_quan_phu, item.bach_quy_phien, item.tran_nhac_quyen, item.pha_cam_tran_ban, item.tan_duong_kiem, item.thien_long_duoc_dinh]
+    cast: { image: fx/trong.png, duration: 1414 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.chuong_tam_loi, item.quy_khoc_thuat, item.khu_yeu_tien, item.liet_lang_te_phe]
+    cast: { image: fx/trong.png, duration: 1423 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.khu_thi_linh, item.huyet_phuoc_chu, chieu.phap_tuong]
+    cast: { image: fx/trong.png, duration: 1433 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_yeu_phien, item.ngan_ha_dao_quyen]
+    cast: { image: fx/trong.png, duration: 1442 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tuc_nhuong]
+    cast: { image: fx/trong.png, duration: 1450 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.hau_tho_than_bi, item.huyen_vu_thoai_giap]
+    cast: { image: fx/trong.png, duration: 1450 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [item.phong_luan_phi_hoan, item.ngu_co_dich, item.huyet_sat_phien, item.han_thi_chuong, item.huyet_tran_phong_quan, item.pham_am_chan_ma_cong, item.ngoc_phu_phong_cam]
+    cast: { image: fx/trong.png, duration: 1452 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.khon_yeu_tac]
+    cast: { image: fx/trong.png, duration: 1461 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.cuu_tieu_bang_kiem, item.xa_cot_huyet_truong, chieu.me_hon_yen]
+    cast: { image: fx/trong.png, duration: 1471 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.nhan_tan_hon, item.phe_huyet_ma_dao, item.thien_la_loi_tran, item.cuong_phong_phu]
+    cast: { image: fx/trong.png, duration: 1480 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.vong_hai_kiem_dien]
+    cast: { image: fx/trong.png, duration: 1490 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.chung_tinh_cung_nguyet, chieu.tam_muoi_chan_hoa]
+    cast: { image: fx/trong.png, duration: 1500 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.huyet_son_ma_than]
+    cast: { image: fx/trong.png, duration: 1500 }
+    hit: { image: fx/trong.png, duration: 1000 }
+  - skill: [item.huyet_thu_ma_cong, item.hoa_thien_ti_ba]
+    cast: { image: fx/trong.png, duration: 1509 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [chieu.doan_thien_nhat_kich]
+    cast: { image: fx/trong.png, duration: 1519 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_co_hap, item.binh_sa_lac_nhan, item.ngao_duong_han_trieu_chuong, chieu.xa_quan_siet]
+    cast: { image: fx/trong.png, duration: 1528 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.lenh_ho_xich_huyet_dang, item.trien_hon_ti, item.thanh_tieu_loi_truong, item.khon_long_phu, item.bich_ngoc_phu_but, chieu.van_co_tien]
+    cast: { image: fx/trong.png, duration: 1538 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ngu_chuong_huyen_cong, item.phuong_minh_khong_hau]
+    cast: { image: fx/trong.png, duration: 1547 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [chieu.am_thi_vu]
+    cast: { image: fx/trong.png, duration: 1550 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.phu_tang_than_moc]
+    cast: { image: fx/trong.png, duration: 1550 }
+    hit: { image: fx/trong.png, duration: 700 }
+  - skill: [item.cuu_cot_hon_co]
+    cast: { image: fx/trong.png, duration: 1557 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_nhan_phu, item.quy_tinh_phe_hon]
+    cast: { image: fx/trong.png, duration: 1566 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hong_phan_kho_lau, item.chuong_vu_phu, chieu.van_lai_doat_linh]
+    cast: { image: fx/trong.png, duration: 1576 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_trung_qua_canh, item.tuy_hoa_doat_hon_dao]
+    cast: { image: fx/trong.png, duration: 1585 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thanh_van_van_kiem_quyet, chieu.huyet_vu_phieu_linh]
+    cast: { image: fx/trong.png, duration: 1595 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thanh_lien_phu]
+    cast: { image: fx/trong.png, duration: 1600 }
+    hit: { image: fx/trong.png, duration: 750 }
+  - skill: [item.vinh_trieu_chuong, item.toai_hon_dinh]
+    cast: { image: fx/trong.png, duration: 1614 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ancient_tree_fist, chieu.cuong_phong_nhan]
+    cast: { image: fx/trong.png, duration: 1642 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [chieu.phien_giang_lang]
+    cast: { image: fx/trong.png, duration: 1650 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.truong_sinh_huyet_kinh]
+    cast: { image: fx/trong.png, duration: 1650 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.tieu_vi_cam]
+    cast: { image: fx/trong.png, duration: 1652 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hien_vien_tran_nhac_kiem, item.man_da_hoa_kinh, item.thanh_thien_quan_an]
+    cast: { image: fx/trong.png, duration: 1671 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.toan_phong_phu, chieu.linh_vuc, chieu.thien_am_chan_hon]
+    cast: { image: fx/trong.png, duration: 1680 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.huyen_hoang_chuong]
+    cast: { image: fx/trong.png, duration: 1690 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_loi_phu, item.viem_vu_phu]
+    cast: { image: fx/trong.png, duration: 1700 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.truong_sinh_moc_giap_quyet, item.ngoc_tinh_binh]
+    cast: { image: fx/trong.png, duration: 1700 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.ban_long_thuan]
+    cast: { image: fx/trong.png, duration: 1700 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.huyen_vu_phu_giap]
+    cast: { image: fx/trong.png, duration: 1700 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [item.xich_huy_tien]
+    cast: { image: fx/trong.png, duration: 1719 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ha_tien_dan_lo]
+    cast: { image: fx/trong.png, duration: 1738 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_la_khoi_vong]
+    cast: { image: fx/trong.png, duration: 1747 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ham_dia_con]
+    cast: { image: fx/trong.png, duration: 1750 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.bat_chu_tran_than_quyet]
+    cast: { image: fx/trong.png, duration: 1750 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.ly_long_giap, item.nghich_lan_thuan, item.huyen_vu_phu]
+    cast: { image: fx/trong.png, duration: 1750 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [item.lien_hoan_moc_phu]
+    cast: { image: fx/trong.png, duration: 1757 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_co_phien]
+    cast: { image: fx/trong.png, duration: 1766 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.gia_thien_huyet_thu]
+    cast: { image: fx/trong.png, duration: 1785 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [chieu.u_minh_quy_hoa]
+    cast: { image: fx/trong.png, duration: 1800 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ngoc_dich_quyet]
+    cast: { image: fx/trong.png, duration: 1800 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.phong_bich_quyet]
+    cast: { image: fx/trong.png, duration: 1800 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.tuyet_phach_thuan, item.linh_lung_tran_nhac_thap, item.thien_cuong_phu]
+    cast: { image: fx/trong.png, duration: 1800 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [chieu.son_bang_dia_liet, chieu.chung_co_te_minh]
+    cast: { image: fx/trong.png, duration: 1842 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.xich_luyen_ma_dao, item.hang_ma_kim_xu]
+    cast: { image: fx/trong.png, duration: 1850 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.sinh_sinh_bat_tuc, item.tinh_phong_binh]
+    cast: { image: fx/trong.png, duration: 1850 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.dinh_hai_chau]
+    cast: { image: fx/trong.png, duration: 1850 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.tran_son_tran_ban]
+    cast: { image: fx/trong.png, duration: 1850 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [item.loi_quang_ngoa]
+    cast: { image: fx/trong.png, duration: 1850 }
+    hit: { image: fx/trong.png, duration: 1100 }
+  - skill: [item.kinh_hong_tien_kiem]
+    cast: { image: fx/trong.png, duration: 1871 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.liet_diem_ho_than_quyet]
+    cast: { image: fx/trong.png, duration: 1900 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.van_dang_toa_thien]
+    cast: { image: fx/trong.png, duration: 1950 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ho_gia_khoi_ky]
+    cast: { image: fx/trong.png, duration: 1950 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.cuu_thien_lien_loi, item.cuu_doc_thien_la]
+    cast: { image: fx/trong.png, duration: 1985 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hoa_lan_truong, item.thanh_van_doan_phong]
+    cast: { image: fx/trong.png, duration: 1995 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thanh_moc_than_thuong, item.liet_ung_cung]
+    cast: { image: fx/trong.png, duration: 2000 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.luu_ly_tien_dang, item.kien_moc_chi, item.thanh_loan_tram, item.cam_lo_tinh_binh, item.van_thu_sinh_hoan]
+    cast: { image: fx/trong.png, duration: 2000 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.tinh_dau_thuan]
+    cast: { image: fx/trong.png, duration: 2000 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.huyen_phong_han_phien]
+    cast: { image: fx/trong.png, duration: 2023 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.bac_phong_quyen_tuyet, item.liet_ho_dao, item.bach_ho_dao]
+    cast: { image: fx/trong.png, duration: 2050 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thap_dien_mai_phuc]
+    cast: { image: fx/trong.png, duration: 2050 }
+    hit: { image: fx/trong.png, duration: 850 }
+  - skill: [item.pha_nhac_chuy, item.thanh_van_to_kiem]
+    cast: { image: fx/trong.png, duration: 2071 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.lieu_nguyen_phien, item.thon_huyet_ma_chuong, item.bang_thi_cot_kiem]
+    cast: { image: fx/trong.png, duration: 2080 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.doan_hon_dao, item.cuu_thien_cuong_phong, item.cuu_vi_huyen_dang, item.huyet_lao_ma_cong]
+    cast: { image: fx/trong.png, duration: 2100 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_kiep_hon_dang, item.huyet_hai_ma_dinh]
+    cast: { image: fx/trong.png, duration: 2100 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.bat_tu_huyet_than]
+    cast: { image: fx/trong.png, duration: 2100 }
+    hit: { image: fx/trong.png, duration: 1100 }
+  - skill: [item.thu_thuy_ngoc_tram]
+    cast: { image: fx/trong.png, duration: 2128 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.huyet_anh_bo]
+    cast: { image: fx/trong.png, duration: 2138 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.phan_thuy_thich]
+    cast: { image: fx/trong.png, duration: 2147 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ba_tieu_phien, item.long_huyet_thuong, item.toai_nhac_quyen]
+    cast: { image: fx/trong.png, duration: 2150 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thanh_de_hoi_xuan_dang, item.van_linh_cot_dich, item.bat_diet_kim_than, item.hoan_sinh_phu]
+    cast: { image: fx/trong.png, duration: 2150 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.oanh_thien_loi_chuy]
+    cast: { image: fx/trong.png, duration: 2176 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.kho_hon_chuong, item.thi_vuong_cot_truong, item.cuu_chau_tran_dia_quyet, item.huyet_luong_tran_quan_ky]
+    cast: { image: fx/trong.png, duration: 2185 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tru_tien_kiem, item.khai_thien_quyen, item.thi_hong_cong]
+    cast: { image: fx/trong.png, duration: 2195 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hon_thien_lang, item.phong_loi_si, item.hoa_long_truong, item.doc_long_tho_tuc, item.hong_loan_thien_ti]
+    cast: { image: fx/trong.png, duration: 2200 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.dai_bi_thien_truong, item.tao_hoa_phu]
+    cast: { image: fx/trong.png, duration: 2200 }
+    hit: { image: fx/trong.png, duration: 800 }
+  - skill: [item.bo_de_xa_loi]
+    cast: { image: fx/trong.png, duration: 2200 }
+    hit: { image: fx/trong.png, duration: 900 }
+  - skill: [item.cung_ky_dao, item.doan_lang_kiem, item.chinh_khi_truong_hong]
+    cast: { image: fx/trong.png, duration: 2233 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.am_nguyet_quyet, item.doan_nhac_ba_dao, item.thap_phuong_kim_toa]
+    cast: { image: fx/trong.png, duration: 2242 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tram_hai_doan_kiem, item.xich_diem_than_cham, item.cuu_tieu_ngu_loi_quyet, item.hac_le_tieu]
+    cast: { image: fx/trong.png, duration: 2250 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.viem_nguc_toa, item.immortal_he_herb_staff]
+    cast: { image: fx/trong.png, duration: 2271 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tu_dien_loi_vong, item.thien_bang_cung]
+    cast: { image: fx/trong.png, duration: 2280 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.yeu_hoang_phien]
+    cast: { image: fx/trong.png, duration: 2290 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_cong_ngu_khi, item.tran_hai_than_chuy, item.van_thi_doc_vu, item.phi_cuong_trao, item.van_loi_thien_lao]
+    cast: { image: fx/trong.png, duration: 2300 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_huyet_te_boc, item.luu_tinh_phu]
+    cast: { image: fx/trong.png, duration: 2328 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tam_kiem_quyet]
+    cast: { image: fx/trong.png, duration: 2338 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tich_minh_phien, item.cuu_long_hoa_trao, item.xich_viem_dao, item.chan_nhac_co, item.ham_thien_quyen_kinh, item.khai_thien_kich, item.dai_nhat_phat_an]
+    cast: { image: fx/trong.png, duration: 2347 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.toa_tien_phu]
+    cast: { image: fx/trong.png, duration: 2350 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ly_hoa_tien_kiem]
+    cast: { image: fx/trong.png, duration: 2376 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.khon_tien_thang, item.tang_hon_chung, item.thu_yeu_vong]
+    cast: { image: fx/trong.png, duration: 2385 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hoi_lan_phien, item.van_quy_phien]
+    cast: { image: fx/trong.png, duration: 2395 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.dan_hon_dang, item.thai_am_bang_luan, item.quy_loi_co, item.cuu_anh_ho, item.thao_thiet_an, item.bach_doc_ho_lo, item.hong_tran_nghiep_hoa, item.xich_uyen_ma_kiem, item.than_chung_mo_co]
+    cast: { image: fx/trong.png, duration: 2400 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.doat_phach_thu, item.lac_diep_phi_hoa_quyet, item.tuyet_menh_ti, item.han_hon_kinh, item.thai_son_ap_dinh]
+    cast: { image: fx/trong.png, duration: 2423 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.than_lau_chau, item.thien_ho_mi_anh, item.huyet_tuyen_ma_binh, item.am_hoa_chan_kinh]
+    cast: { image: fx/trong.png, duration: 2433 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_hon_phien, item.thi_huyet_ma_thuong, item.thien_thu_phat_chuong]
+    cast: { image: fx/trong.png, duration: 2442 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.kinh_loi_dao, item.kho_vinh_van_moc_kinh, item.quyen_linh_quyet, item.huyet_te_phien, item.van_phu_te_phat, item.tran_quy_phu, item.thuy_lao_phu]
+    cast: { image: fx/trong.png, duration: 2450 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.diem_hai_phu]
+    cast: { image: fx/trong.png, duration: 2471 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.lang_nguyet_cau, item.tu_sa_doc_cham, item.phe_bao_kim_hap, item.huyet_ha_phien, item.phuc_hy_cam, item.u_minh_quy_liem, item.doan_sinh_phu]
+    cast: { image: fx/trong.png, duration: 2500 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thai_huyen_kiem_kinh, item.minh_ha_chung, item.thien_hien_ngoc_sach]
+    cast: { image: fx/trong.png, duration: 2528 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.phong_mon_kim_toa, item.bat_quai_dan_lo]
+    cast: { image: fx/trong.png, duration: 2538 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.cuong_phong_kiem, item.hu_dang_phu]
+    cast: { image: fx/trong.png, duration: 2547 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_loi_chinh_phap, item.thien_phat_loi_an, item.vo_tung_phong_chuong, item.toai_thien_kiem, item.hoa_cot_than_chuong, item.pha_son_than_quyen, item.phan_thi_quyet, item.tuyet_vuc_phu]
+    cast: { image: fx/trong.png, duration: 2550 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_ly_ngung_bang_quyet, item.tu_viem_dinh, item.phong_thien_an, item.tu_truc_kiem_kinh, item.tu_tieu_than_kiem]
+    cast: { image: fx/trong.png, duration: 2576 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.vo_anh_sat_kinh, item.dao_hoa_mi_phien, item.kim_quang_phu_chieu]
+    cast: { image: fx/trong.png, duration: 2585 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tam_muoi_dan_hoa]
+    cast: { image: fx/trong.png, duration: 2600 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_ma_an]
+    cast: { image: fx/trong.png, duration: 2623 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.do_hon_linh, item.phan_thien_chan_hoa, item.vo_minh_kiem]
+    cast: { image: fx/trong.png, duration: 2633 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.ngu_sac_phong_dinh]
+    cast: { image: fx/trong.png, duration: 2642 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tu_la_sat_kiem, item.van_hon_chu]
+    cast: { image: fx/trong.png, duration: 2650 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tam_muoi_hoa_phu]
+    cast: { image: fx/trong.png, duration: 2680 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.han_nguc_bang_quan, item.thien_dia_chinh_khi_do]
+    cast: { image: fx/trong.png, duration: 2700 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.hat_vi_tien, item.dai_phan_thien_chung]
+    cast: { image: fx/trong.png, duration: 2728 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.kim_lan_doc_phu]
+    cast: { image: fx/trong.png, duration: 2738 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.lieu_nguyen_hoa_kinh, item.huyet_ma_thien_dao, item.tram_than_phu]
+    cast: { image: fx/trong.png, duration: 2747 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_doc_ho_lo, item.doan_thien_chien_ky, item.cuu_thien_loi_phu]
+    cast: { image: fx/trong.png, duration: 2750 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.dan_kiep_loi_ky]
+    cast: { image: fx/trong.png, duration: 2776 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.am_huyet_ma_bat]
+    cast: { image: fx/trong.png, duration: 2785 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.cuu_cung_tran_do]
+    cast: { image: fx/trong.png, duration: 2795 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.tru_tien_tran_do]
+    cast: { image: fx/trong.png, duration: 2800 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.thien_mon_loi_luc]
+    cast: { image: fx/trong.png, duration: 2850 }
+    hit: { image: fx/trong.png, duration: 500 }
+  - skill: [item.van_tai_han_tinh, item.bat_chiet_kiem, item.van_binh_quy_tong, item.dai_co_duyen_thien_cuong_phong_phien]
+    cast: { image: fx/trong.png, duration: 2900 }
+    hit: { image: fx/trong.png, duration: 500 }

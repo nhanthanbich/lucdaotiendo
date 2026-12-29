@@ -1,0 +1,24 @@
+id: van_kiep_hoa_do_giam
+name: Vạn Kiếp Họa Đồ Giám
+version: 2.4.5
+api_version: 1
+author: Thái Bình Dương · Hiệu ứng Skill 3D - Diệt Thiên Đạo
+description: |
+  Mod của Thái Bình Dương: ảnh manhua cho NPC, nhân vật chính, quái và linh thú.
+  Hiệu ứng Skill 3D là của Diệt Thiên Đạo.
+options:
+  - key: bat_anh_npc
+    label: Chân dung NPC
+    hint: Tắt thì trả ảnh gốc của game.
+    type: bool
+    default: true
+  - key: bat_anh_tao_hinh
+    label: Nhân vật chính, quái, linh thú
+    hint: Tắt thì trả ảnh gốc của game (ảnh quái cần tải lại trang).
+    type: bool
+    default: true
+  - key: bat_hieu_ung_he_tu
+    label: Hiệu ứng (khung NPC, hào quang nhân vật · Kết Đan+)
+    hint: Tùy chọn sẵn cho hiệu ứng hệ tu.
+    type: bool
+    default: true

@@ -1,0 +1,7 @@
+id: son_ha_do
+name: Sơn Hà Đồ
+version: 1.0.0
+api_version: 1
+author: XUANPHAT
+description: Vẽ lại nền bản đồ thế giới có màu - biển, sông hồ, đồng cỏ, rừng, dãy núi, sa mạc, tuyết hai cực. Chỉ đổi hình, không đổi luật và không đụng save. Thử trên game 0.3.5.
+script: main.js
