@@ -75,19 +75,18 @@ function wrapEntry(entry, metadata) {
       }
       if (entry.id === 'do_hoa_pixel' && phase === 'boot') addPixelSkillEffects();
 
-      const coreMod = new Proxy(mod, {
-        get(target, property) {
-          if (property === 'options') return options;
-          if (property === 'assetUrl') {
-            return (path) => {
-              const relativePath = String(path).replace(/\\/g, '/').replace(/^\/+/, '');
-              if (relativePath.split('/').some((segment) => segment === '..')) {
-                throw new TypeError(`Invalid core graphics asset path: ${path}`);
-              }
-              return `${assetRoot}${relativePath}`;
-            };
-          }
-          return Reflect.get(target, property, target);
+      const coreMod = Object.create(mod);
+      Object.defineProperties(coreMod, {
+        options: { value: options, enumerable: true },
+        assetUrl: {
+          value: (path) => {
+            const relativePath = String(path).replace(/\\/g, '/').replace(/^\/+/, '');
+            if (relativePath.split('/').some((segment) => segment === '..')) {
+              throw new TypeError(`Invalid core graphics asset path: ${path}`);
+            }
+            return `${assetRoot}${relativePath}`;
+          },
+          enumerable: true,
         },
       });
 
