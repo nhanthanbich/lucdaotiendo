@@ -1,6 +1,8 @@
 import './core-graphics/van_kiep_hoa_do_giam/main.js';
 import './core-graphics/do_hoa_pixel/main.js';
 import './core-graphics/son_ha_do/main.js';
+import { installCombatTechniqueRules } from './core-graphics/combat-techniques.js';
+import { installMindMethodRules } from './core-graphics/mind-methods.js';
 import { PIXEL_SKILL_EFFECTS } from './core-graphics/do_hoa_pixel/skill-effects.js';
 
 const CORE_MODS = Object.freeze({
@@ -73,8 +75,6 @@ function wrapEntry(entry, metadata) {
       if (!mod || typeof mod !== 'object') {
         throw new TypeError(`Core graphics mod ${entry.id} received an invalid handle.`);
       }
-      if (entry.id === 'do_hoa_pixel' && phase === 'boot') addPixelSkillEffects();
-
       const coreMod = Object.create(mod);
       Object.defineProperties(coreMod, {
         options: { value: options, enumerable: true },
@@ -89,6 +89,12 @@ function wrapEntry(entry, metadata) {
           enumerable: true,
         },
       });
+
+      if (entry.id === 'do_hoa_pixel' && phase === 'boot') {
+        addPixelSkillEffects();
+        installCombatTechniqueRules(coreMod);
+        installMindMethodRules(coreMod);
+      }
 
       return original.call(this, tt, coreMod, ...args);
     };

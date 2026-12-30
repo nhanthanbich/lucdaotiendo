@@ -10,6 +10,10 @@ Ba gói đồ họa được nạp tự động cùng lõi game, không còn là
 
 Trong Cấu hình lõi có một nút rất nhỏ để mở công cụ nhập ID số tối đa 5 chữ số và số lượng vật phẩm. Danh sách ID, tên và mô tả nằm trong `data/danh-sach-vat-pham.xlsx`; ID được quản lý bằng `data/item-id-registry.json` và có thể tạo lại bằng `python .\scripts\generate_item_catalog.py`. Nút ẩn chỉ là giao diện; đây không phải cơ chế bảo vệ chống chỉnh sửa dữ liệu ở phía trình duyệt.
 
+Hai chiêu Băng Quỷ và Vạn Cổ có hiệu ứng riêng theo ID, dùng sprite sheet PVFX Foundry CC0 trong `assets/core-graphics/do_hoa_pixel/fx/pvfx`; giấy phép gốc nằm cùng thư mục. Cơ chế hiến tế chỉ tác động lên Quỷ Hồn đang xuất trận, không hiến tế Linh Thú.
+
+Tâm pháp U Minh và Vạn Cổ dùng đồ họa tâm pháp có sẵn. Mức giảm Ngự lực riêng của chúng được áp dụng theo loại triệu hồi, lấy mức tâm pháp cao nhất cùng loại và không giảm Ngự lực cho Linh Thú.
+
 ## Chạy local
 
 Từ thư mục dự án:

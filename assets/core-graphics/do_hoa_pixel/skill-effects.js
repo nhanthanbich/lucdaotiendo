@@ -4905,5 +4905,97 @@ export const PIXEL_SKILL_EFFECTS = [
       "dai_co_duyen_thien_cuong_phong_phien"
     ],
     "drawing": false
+  },
+  {
+    "name": true,
+    "mirror": true,
+    "phases": {
+      "cast": {
+        "image": "fx/pvfx/ghost-wisp.png",
+        "sheet": [
+          8,
+          2
+        ],
+        "size": 1,
+        "duration": 720
+      },
+      "fly": {
+        "image": "fx/pvfx/icicle-rain.png",
+        "sheet": [
+          8,
+          4
+        ],
+        "size": 1.4,
+        "duration": 800
+      },
+      "hit": {
+        "image": "fx/pvfx/frost-explosion.png",
+        "sheet": [
+          8,
+          4
+        ],
+        "size": 1.5,
+        "duration": 780
+      },
+      "center": {
+        "image": "fx/pvfx/ice-shatter.png",
+        "sheet": [
+          8,
+          3
+        ],
+        "size": 1.1,
+        "duration": 700
+      }
+    },
+    "skills": [
+      "bang_quy_bao_tang"
+    ],
+    "drawing": true
+  },
+  {
+    "name": true,
+    "mirror": true,
+    "phases": {
+      "cast": {
+        "image": "fx/pvfx/poison-gas-vent.png",
+        "sheet": [
+          8,
+          2
+        ],
+        "size": 1.1,
+        "duration": 650
+      },
+      "fly": {
+        "image": "fx/pvfx/poison-dart.png",
+        "sheet": [
+          8,
+          3
+        ],
+        "size": 1.2,
+        "duration": 700
+      },
+      "hit": {
+        "image": "fx/pvfx/blood-nova.png",
+        "sheet": [
+          8,
+          2
+        ],
+        "size": 1.4,
+        "duration": 700
+      },
+      "center": {
+        "image": "fx/pvfx/soul-drain.png",
+        "sheet": [
+          8,
+          3
+        ],
+        "size": 1.2,
+        "duration": 850
+      }
+    },
+    "skills": [
+      "van_co_phe_huyet_vu"
+    ],
+    "drawing": true
   }
 ];
