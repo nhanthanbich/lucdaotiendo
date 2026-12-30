@@ -14,6 +14,8 @@ Hai chiêu Băng Quỷ và Vạn Cổ có hiệu ứng riêng theo ID, dùng spr
 
 Tâm pháp U Minh và Vạn Cổ dùng đồ họa tâm pháp có sẵn. Mức giảm Ngự lực riêng của chúng được áp dụng theo loại triệu hồi, lấy mức tâm pháp cao nhất cùng loại và không giảm Ngự lực cho Linh Thú.
 
+Phần Quyết là mod tùy chọn trong Cấu hình → Mods. Cài gói `phan_quyet.zip` ở đó rồi bật/tắt theo ý muốn; chế độ test mặc định tắt. Gói và ảnh đi kèm được phục vụ từ `mods/` và đăng ký tại `mods/index.json`.
+
 ## Chạy local
 
 Từ thư mục dự án:
@@ -26,4 +28,4 @@ Lệnh này phục vụ thư mục `live-recovery` tại http://127.0.0.1:8000/ 
 
 ## Deploy
 
-Chọn `live-recovery` làm thư mục gốc của Cloudflare Pages hoặc Vercel. Không cần build command. `index.html` tải các gói đồ họa lõi trước bundle game; `mods/index.json` không liệt kê chúng như mod tùy chọn.
+Chọn `live-recovery` làm thư mục gốc của Cloudflare Pages hoặc Vercel. Không cần build command. `index.html` tải các gói đồ họa lõi trước bundle game; `mods/index.json` chỉ liệt kê mod Phần Quyết để cài tùy chọn.

@@ -119,15 +119,19 @@ test('a cast that bypasses the skill-block hook is refused when no Quỷ Hồn r
 });
 
 test('the two new techniques have unique, drawable sprite-sheet mappings', async () => {
+  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   for (const skillId of ['bang_quy_bao_tang', 'van_co_phe_huyet_vu']) {
     const matches = PIXEL_SKILL_EFFECTS.filter((effect) => effect.skills?.includes(skillId));
     assert.equal(matches.length, 1);
     assert.equal(matches[0].drawing, true);
     for (const phase of Object.values(matches[0].phases)) {
       assert.equal(phase.sheet[0], 8);
-      await readFile(
+      const image = await readFile(
         new URL(`../assets/core-graphics/do_hoa_pixel/${phase.image}`, import.meta.url),
       );
+      assert.deepEqual(image.subarray(0, 8), pngSignature);
+      assert.equal(image.readUInt32BE(16) % phase.sheet[0], 0);
+      assert.equal(image.readUInt32BE(20) % phase.sheet[1], 0);
     }
   }
 });
