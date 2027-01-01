@@ -12,37 +12,25 @@ const SAN = new WeakMap(), TAT_CA = new Set();
 const CHIEU = new Map(DL.ROWS.R.map((r) => [r.id, r]));
 const NEN = new Map();
 
-const KHOA_TOC = 'mod:do_hoa_pixel:toc_tran';
 // nguoi co the dap khong dang tren san (theo id); luot cua ho duoc keo dai de canh khong bi tua nhanh
 // hai nhan vat dung tranh co nhip rieng cho tung chieu: [toc truoc luc trung, toc sau, he so keo dai luot, kieu bay]
 let dhpRun = () => null;
 const LOAI = new Map(), nhipCua = (id, ai, mod) => { const l = LOAI.get(String(ai)); return l === 't' ? TL.t[id] ?? TL.t._ : l === 'p' ? (mod.options?.dap_khong !== false && TL.b[id]) || TL.p[id] || TL.p._ : null; };
 const heSo = (k, ai, mod) => (k && nhipCua(ID(k.id), ai, mod)?.[2]) || 0;
-let tocTran = 1; try { const v = Number(localStorage.getItem(KHOA_TOC)); if ([1, 2, 3, 4, 5].includes(v)) tocTran = v; } catch {}
 
 class San {
   constructor(el, mod) {
     this.el = el; this.mod = mod; this.ben = {}; this.ho = {}; this.buoc = undefined; this.cho = false;
     this.cv = document.createElement('canvas'); this.cv.className = 'cdp-canvas'; this.cv.setAttribute('aria-hidden', 'true');
-    TAT_CA.add(this); el.classList.add('cdp-san'); el.append(this.cv); this.nutToc();
+    TAT_CA.add(this); el.classList.add('cdp-san'); el.append(this.cv);
     this.ro = new ResizeObserver(() => this.hen()); this.ro.observe(el); this.classObserver = new MutationObserver(() => this.hen()); this.classObserver.observe(el, { attributes: true, attributeFilter: ['class'] }); this.doi = () => setTimeout(() => this.hen(), 120); addEventListener('resize', this.doi);
     this.quay = this.quay.bind(this); this.cuoi = performance.now(); this.raf = requestAnimationFrame(this.quay);
     napPhep().then(() => { this.sanSang = true; this.hen(); }).catch((e) => mod.log('Không nạp được hình phép:', e?.message));
   }
-  // chon toc do ra chieu; doi giua chieu thi an tu nhip ke tiep
-  nutToc() {
-    const o = this.oToc = document.createElement('div'); o.className = 'cdp-toc'; o.setAttribute('role', 'group'); o.setAttribute('aria-label', 'Tốc độ ra chiêu');
-    const ve = () => { for (const b of o.children) { const on = Number(b.dataset.v) === tocTran; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
-    for (const v of [1, 2, 3, 4, 5]) {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = `×${v}`; b.title = `Tốc độ ra chiêu ×${v}, tự nhớ cho trận sau`; b.setAttribute('aria-label', `Tốc độ ra chiêu ×${v}`);
-      b.addEventListener('click', (e) => { e.stopPropagation(); tocTran = v; try { localStorage.setItem(KHOA_TOC, String(v)); } catch {} ve(); b.blur(); }); o.append(b);
-    }
-    ve(); this.el.append(o);
-  }
   hen() { if (this.cho) return; this.cho = true; queueMicrotask(() => { this.cho = false; if (!this.het) try { this.xuLy(); } catch (e) { this.mod.log('Lỗi dựng cảnh:', e?.stack ?? e); } }); }
   dat(ben, el, data) { this.ben[ben] = { ...this.ben[ben], el, data }; this.hen(); }
   bo(ben) { delete this.ben[ben]; if (!this.ben.left && !this.ben.right) this.dong(); }
-  dong() { this.het = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.classObserver.disconnect(); removeEventListener('resize', this.doi); this.cv.remove(); this.oToc.remove(); this.el.classList.remove('cdp-san'); SAN.delete(this.el); TAT_CA.delete(this); }
+  dong() { this.het = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.classObserver.disconnect(); removeEventListener('resize', this.doi); this.cv.remove(); this.el.classList.remove('cdp-san'); SAN.delete(this.el); TAT_CA.delete(this); }
 
   // co diem anh: so nguyen diem man hinh, sao cho tu dat len dinh san con du cho dien
   kichThuoc() {
@@ -58,7 +46,6 @@ class San {
     this.kho = kho; const g = Math.min(W * 0.5, 290), xa = Math.round(W / 2 - g / 2), xb = Math.round(W / 2 + g / 2);
     this.dangNap = false; this.canh?.xong(); this.canh = taoCanh(this.cv, W, xa, xb, () => { this.trungLuc = performance.now(); if (this.tocSau) { this.toc = this.tocSau; this.tocSau = 0; } }, Math.max(0, Math.round(320 - cao / c))); this.canh.tieng(!!this.mod.options?.tieng);
     Object.assign(this.cv.style, { width: `${W * c}px`, height: `${this.canh.H * c}px`, left: `${x0}px`, top: `${day - this.canh.H * c}px`, clipPath: `inset(${Math.max(0, this.canh.H * c - cao)}px ${Math.max(0, W * c - rong)}px 0 0)` });
-    Object.assign(this.oToc.style, { left: `${x0 + rong / 2}px`, top: `${tren + 6}px` });
     this.vt = { left: x0 + xa * c, right: x0 + xb * c };
     this.nen = undefined;
     for (const b of ['left', 'right']) if (this.ben[b]) this.ben[b].khoa = undefined;
@@ -83,7 +70,7 @@ class San {
       const d = n.data, chon = b === 'left' && d.id === 'ta' ? dangChon(dhpRun()) : '', anh = chon in HAI ? than(this.mod, chon) : d.portrait, khoa = `${d.id}|${anh}`;
       if (n.khoa !== khoa) {
         n.khoa = khoa; o.an = true; n.nga = undefined; const moi = n;
-        (anh ? layHinh(anh, d.rank, b === 'left') : Promise.reject(new Error('không có chân dung'))).then((s) => {
+        (anh ? layHinh(anh, d.rank) : Promise.reject(new Error('không có chân dung'))).then((s) => {
           if (this.het || this.canh !== C || moi.khoa !== khoa) return; const { the, ...s1 } = s; C.datHinh(o, s1); LOAI.set(String(d.id), C.coTranh(o) ? 't' : C.laPhap(o) ? 'p' : ''); o.an = false; moi.el.classList.remove('cdp-goc'); moi.co = true;
           C.boHo(o); const h = this.ho[d.id]; if (h && moi.data.shield > 0) C.ho(o, h.kieu, 1, h.m); if (moi.data.fallen) o.tan = 1; this.hen();
         }).catch((e) => { if (this.het || moi.khoa !== khoa) return; moi.co = false; moi.el.classList.add('cdp-goc'); this.mod.log('Giữ chân dung gốc:', d.name, e?.message); this.hen(); });
@@ -155,20 +142,11 @@ const CSS = `
 /* nhan "+n muc tieu": game neo tren, khung goc cua mod neo duoi nen tung bi keo thanh mot thanh do doc. Chi neo tren, gon trong goc */
 .san-khau.cdp-san .cdp-them{top:6px;right:6px;bottom:auto;left:auto;height:auto;width:auto;white-space:nowrap;line-height:1.6;border-radius:2px;box-shadow:0 0 0 1px rgba(20,10,10,.55);z-index:4}
 .san-khau.cdp-san .left .cdp-them{right:auto;left:72px}
-/* nut toc do rieng cua mod, nam tren lop bam-de-bo-qua */
-.cdp-toc{position:absolute;z-index:60;translate:-50% 0;display:flex;border:1px solid rgba(240,225,190,.55);border-radius:3px;overflow:hidden;background:rgba(24,18,24,.62);pointer-events:auto}
-.cdp-toc button{all:unset;box-sizing:border-box;min-width:32px;min-height:32px;padding:3px 5px;text-align:center;font:600 12px/1.3 var(--font-chu,inherit);color:#f3e7cc;cursor:pointer;opacity:.8;touch-action:manipulation}
-.cdp-toc button+button{border-left:1px solid rgba(240,225,190,.3)}
-.cdp-toc button.on{background:#8c1c1c;opacity:1}
-.cdp-toc button:focus-visible{outline:2px solid #ffd75e;outline-offset:-2px}
-@media(pointer:coarse){.cdp-toc button{min-width:42px;min-height:42px;padding:7px 8px}}
 /* chi an bang trang thai o man chuan bi; trong tran van hien day du */
 .san-khau-mo.cdp-san .unit-plate{display:none!important}
-/* ten chieu nam duoi nut toc do, khong bi che */
+/* ten chieu nam duoi hieu ung, khong bi che */
 .san-khau.cdp-san .fx-cast-ten{translate:0 34px}
 @media(pointer:coarse){.san-khau.cdp-san .fx-cast-ten{translate:0 42px}}
-/* an nut toc do cua game */
-.combat-automation-nut>button[aria-label*="×"],.tran-xem .xem-toc{display:none!important}
 /* san dau: canh tron 3:2 nhu trang duyet, bang mau va o chieu nam duoi */
 .cdp-anh .fx-so-wrap{translate:var(--cdp-dx,0) 0}
 /* moi may: nen quanh canh trong suot */
@@ -248,17 +226,17 @@ function choCanh(tt, mod) {
 
 function batCanhPixel(tt, mod) {
   try { choCanh(tt, mod); } catch (e) { mod.log('Không giữ được nhịp chờ cảnh:', e?.message); }
-  // nut toc do cua game (x1..x5, muc x5 bo canh chieu) bi an; mod dung nut rieng x1 x2 x3, canh va nhip tran cung nhanh theo
-  try { mod.patch('hud/fx/CombatFx', 'frameSpeed', () => (f) => tocTran * (heSo(f?.skill, f?.actor, mod) || 1)); } catch (e) { mod.log('Không giữ được nhịp trận:', e?.message); }
-    const R = tt.React, h = R.createElement; let st = document.getElementById('cdp-css'); if (!st) { st = document.createElement('style'); st.id = 'cdp-css'; document.head.append(st); } st.textContent = CSS;
-    mod.replaceScreen('combat_figure', function NguoiPixel({ data, parts }) {
-      const ref = R.useRef(null), ben = data.side;
-      R.useLayoutEffect(() => { const el = ref.current?.closest('.san-khau'); if (!el) return; let s = SAN.get(el); if (!s) { s = new San(el, mod); SAN.set(el, s); } s.dat(ben, ref.current, data); });
-      R.useLayoutEffect(() => { const el = ref.current?.closest('.san-khau'); return () => { if (el) SAN.get(el)?.bo(ben); }; }, [ben]);
-      return h('div', { className: `cdp-nguoi is-${ben}` },
-        h('div', { className: 'san-anh cdp-anh', ref }, h('span', { className: 'cdp-goc-anh' }, h(parts.Portrait)), h(parts.Numbers), data.more ? h('span', { className: 'san-them cdp-them' }, `+${data.more} mục tiêu`) : null),
-        h(parts.Plate), h(parts.ModBlocks));
-    }, { version: 1 });
+  const F = 'hud/fx/CombatFx';
+  try { mod.patch(F, 'frameSpeed', (goc) => (f, toc, nhanhAi) => goc(f, toc, nhanhAi) * (heSo(f?.skill, f?.actor, mod) || 1)); } catch (e) { mod.log('Không giữ được nhịp trận:', e?.message); }
+  const R = tt.React, h = R.createElement; let st = document.getElementById('cdp-css'); if (!st) { st = document.createElement('style'); st.id = 'cdp-css'; document.head.append(st); } st.textContent = CSS;
+  mod.replaceScreen('combat_figure', function NguoiPixel({ data, parts }) {
+    const ref = R.useRef(null), ben = data.side;
+    R.useLayoutEffect(() => { const el = ref.current?.closest('.san-khau'); if (!el) return; let s = SAN.get(el); if (!s) { s = new San(el, mod); SAN.set(el, s); } s.dat(ben, ref.current, data); });
+    R.useLayoutEffect(() => { const el = ref.current?.closest('.san-khau'); return () => { if (el) SAN.get(el)?.bo(ben); }; }, [ben]);
+    return h('div', { className: `cdp-nguoi is-${ben}` },
+      h('div', { className: 'san-anh cdp-anh', ref }, h('span', { className: 'cdp-goc-anh' }, h(parts.Portrait)), h(parts.Numbers), data.more ? h('span', { className: 'san-them cdp-them' }, `+${data.more} mục tiêu`) : null),
+      h(parts.Plate), h(parts.ModBlocks));
+  }, { version: 1 });
 }
 
 const coModKia = (tt) => { try { return [...(tt.mods ?? [])].some((m) => m?.id === 'chien_dau_pixel' && m.enabled !== false); } catch { return false; } };

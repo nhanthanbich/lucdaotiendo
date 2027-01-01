@@ -2,7 +2,11 @@
 import './core-graphics/van_kiep_hoa_do_giam/main.js?enemy-avatar-ready-v1';
 import './core-graphics/do_hoa_pixel/main.js';
 import './core-graphics/son_ha_do/main.js';
-import './core-mods/di_hon_hoan_xa/main.js';
+import './core-mods/hong_tran_tien/main.js';
+import './core-mods/phan_quyet/main.js';
+import './core-mods/xep_hang/main.js';
+import { CORE_MOD_ITEM_CONTENT } from './core-graphics/core-mod-items.js';
+import PHAN_QUYET_CONTENT from './core-mods/phan_quyet/content.json' with { type: 'json' };
 import { installCombatTechniqueRules } from './core-graphics/combat-techniques.js';
 import { installMindMethodRules } from './core-graphics/mind-methods.js';
 import { installTienLongPillRules } from './core-graphics/tiem-long-dan.js';
@@ -37,27 +41,32 @@ const CORE_MODS = Object.freeze({
     author: 'XUANPHAT',
     options: Object.freeze({}),
   }),
+  hong_tran_tien: Object.freeze({
+    name: 'Hồng Trần Tiên',
+    version: '7.11.13',
+    author: 'Hồng Trần Tiên',
+    options: Object.freeze({}),
+  }),
+  phan_quyet: Object.freeze({
+    name: 'Phần Quyết',
+    version: '3.0.1',
+    author: 'Shenj',
+    options: Object.freeze({
+      nut_nhan_nhanh: true,
+      che_do_test: false,
+    }),
+  }),
+  xep_hang: Object.freeze({
+    name: 'Bảng xếp hạng',
+    version: '1.0.0',
+    author: 'Vạn Kiếp Tu Tiên',
+    options: Object.freeze({}),
+  }),
   core_gameplay: Object.freeze({
     name: 'Quy tắc đấu pháp & tâm pháp',
     version: '1.0.0',
     author: 'Vạn Kiếp Tu Tiên',
     options: Object.freeze({}),
-  }),
-  di_hon_hoan_xa: Object.freeze({
-    name: 'Di Hồn Hoán Xá',
-    version: '1.3.6',
-    author: 'Stmfko',
-    options: Object.freeze({
-      cg_toi_thieu: 4,
-      hop_toi_thieu: 30,
-      lan_toi_da: 0,
-      tt_moc: 40,
-      tt_tang: 25,
-      he_so_tran: 1,
-      ti_le_lo: 3,
-      ti_le_cuu: 4,
-      nghiep: 10,
-    }),
   }),
 });
 
@@ -103,7 +112,13 @@ function addPixelSkillEffects() {
 function wrapEntry(entry, metadata) {
   const { options } = metadata;
   Object.assign(entry, metadata);
-  const assetRoot = `/assets/core-graphics/${entry.id}/`;
+  const assetRoot = entry.id === 'hong_tran_tien'
+    ? '/assets/core-mods/hong_tran_tien/'
+    : entry.id === 'phan_quyet'
+      ? '/assets/core-mods/phan_quyet/'
+      : entry.id === 'xep_hang'
+        ? '/assets/core-mods/xep_hang/'
+        : `/assets/core-graphics/${entry.id}/`;
 
   for (const phase of ['boot', 'ready']) {
     const original = entry[phase];
@@ -132,9 +147,19 @@ function wrapEntry(entry, metadata) {
         addPixelSkillEffects();
       }
       if (entry.id === 'core_gameplay' && phase === 'boot') {
+        if (typeof coreMod.addContent !== 'function') {
+          throw new TypeError('Core gameplay item content registration is unavailable.');
+        }
+        coreMod.addContent(CORE_MOD_ITEM_CONTENT);
         installCombatTechniqueRules(coreMod);
         installMindMethodRules(coreMod);
         installTienLongPillRules(tt, coreMod);
+      }
+      if (entry.id === 'phan_quyet' && phase === 'boot') {
+        if (typeof coreMod.addContent !== 'function') {
+          throw new TypeError('Phần Quyết content registration is unavailable.');
+        }
+        coreMod.addContent(PHAN_QUYET_CONTENT);
       }
 
       return original.call(this, tt, coreMod, ...args);

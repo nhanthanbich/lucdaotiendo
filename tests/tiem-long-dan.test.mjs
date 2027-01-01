@@ -33,14 +33,31 @@ test('Tiềm Long Đan has the exact requested elemental probabilities', () => {
   assert.throws(() => chooseTienLongRoot(100), RangeError);
 });
 
-test('the registered effect creates one pure root and blocks subsequent use', () => {
+test('pill use, NPC gifts, effect lines, and its item frame use the correct rules', () => {
   const effects = new Map();
+  const patches = new Map();
   let blocker;
   let art;
   const definitions = {
     thien: { id: 'linh_can.thien', so_he: [1, 1] },
     bien_di: { id: 'linh_can.bien_di', he_bien_di: ['phong', 'loi', 'am', 'bang'] },
   };
+  const patchKey = (moduleId, exportName) => `${moduleId}:${exportName}`;
+  const coreFunctions = {
+    'core/character/npc_items:npcItemUse': () => ({ branch: 'keep', parts: [] }),
+    'core/character/describe:itemUseEffectLines': () => ['Dòng có sẵn'],
+    'hud/ui/itemTileLook:itemTileLook': () => ({
+      className: 'pham-8 existing-class',
+      style: { borderColor: 'red' },
+    }),
+  };
+  const coreExports = {};
+  for (const [key, fn] of Object.entries(coreFunctions)) {
+    const [moduleId, exportName] = key.split(':');
+    coreExports[moduleId] ??= { names: [], values: [] };
+    coreExports[moduleId].names.push(exportName);
+    coreExports[moduleId].values.push(fn);
+  }
 
   const previousPatch = globalThis.__tuTienPatch;
   globalThis.__tuTienPatch = {
@@ -59,6 +76,12 @@ test('the registered effect creates one pure root and blocks subsequent use', ()
         }),
       ],
     ],
+    ...Object.fromEntries(
+      Object.entries(coreExports).map(([moduleId, entry]) => [
+        moduleId,
+        [entry.names.join(','), () => entry.values],
+      ]),
+    ),
     'hud/art/modArt': [
       'setModArt',
       () => [(kind, id, url) => { art = { kind, id, url }; }],
@@ -76,15 +99,20 @@ test('the registered effect creates one pure root and blocks subsequent use', ()
       assert.equal(name, 'itemUseBlock');
       blocker = handler;
     },
+    patch: (moduleId, exportName, wrap) => {
+      const original = coreFunctions[patchKey(moduleId, exportName)];
+      assert.equal(typeof original, 'function');
+      patches.set(patchKey(moduleId, exportName), wrap(original));
+    },
   };
   let rootRoll = 63;
-  const rngFor = () => ({ int: () => rootRoll });
+  const playerRngFor = () => ({ int: () => rootRoll });
 
   try {
     installTienLongPillRules(tt, mod);
     const effect = effects.get(TIEM_LONG_DAN_EFFECT);
     assert.equal(typeof effect, 'function');
-    effect(true, { run, content: {}, rngFor });
+    effect(true, { run, content: {}, rngFor: playerRngFor });
 
     assert.deepEqual(run.nhanVat.linhCan, { pham: 'thien', he: ['hoa'] });
     assert.equal(run.flags[TIEM_LONG_DAN_FLAG], true);
@@ -92,11 +120,45 @@ test('the registered effect creates one pure root and blocks subsequent use', ()
       blocker({ id: TIEM_LONG_DAN_ID, value: undefined }),
       /đã dùng Tiềm Long Đan/,
     );
-    assert.throws(() => effect(true, { run, content: {}, rngFor }), /already used/);
+    assert.throws(
+      () => effect(true, { run, content: {}, rngFor: playerRngFor }),
+      /already used/,
+    );
+
+    run.modData = {};
+    const npcContext = {
+      run,
+      content: {},
+      rngFor: (key) => ({
+        int: () => key.includes(':npc:npc-two:') ? 87 : 0,
+      }),
+    };
+    const npcItemUse = patches.get(patchKey('core/character/npc_items', 'npcItemUse'));
+    const item = { id: TIEM_LONG_DAN_ID };
+    const firstNpc = { ten: 'Phàm nhân thứ nhất' };
+    const firstUse = npcItemUse(npcContext, 'npc-one', firstNpc, item);
+    assert.equal(firstUse.branch, 'use');
+    assert.equal(firstUse.stackable, false);
+    firstUse.parts[0].apply();
+    assert.deepEqual(firstNpc.spiritRoot, { pham: 'thien', he: ['kim'] });
+    assert.equal(run.modData.core_gameplay.tiem_long_dan_used['npc-one'], true);
+    assert.equal(run.flags[TIEM_LONG_DAN_FLAG], true);
+
+    const duplicateNpc = {};
+    assert.equal(npcItemUse(npcContext, 'npc-one', duplicateNpc, item).branch, 'keep');
+
+    const secondNpc = { ten: 'Phàm nhân thứ hai', spiritRoot: { pham: 'phe' } };
+    const secondUse = npcItemUse(npcContext, 'npc-two', secondNpc, item);
+    secondUse.parts[0].apply();
+    assert.deepEqual(secondNpc.spiritRoot, { pham: 'bien_di', he: ['loi'] });
+    assert.equal(run.modData.core_gameplay.tiem_long_dan_used['npc-two'], true);
+
+    const rootedNpc = { ten: 'Tu sĩ', spiritRoot: { pham: 'thien', he: ['moc'] } };
+    assert.equal(npcItemUse(npcContext, 'npc-rooted', rootedNpc, item).branch, 'keep');
 
     activeRun = { flags: {}, nhanVat: { linhCan: { pham: 'phe' } } };
     rootRoll = 87;
-    effect(true, { run: activeRun, content: {}, rngFor });
+    effect(true, { run: activeRun, content: {}, rngFor: playerRngFor });
     assert.deepEqual(activeRun.nhanVat.linhCan, { pham: 'bien_di', he: ['loi'] });
     assert.equal(activeRun.flags[TIEM_LONG_DAN_FLAG], true);
 
@@ -106,11 +168,27 @@ test('the registered effect creates one pure root and blocks subsequent use', ()
       /chỉ dùng được cho người chưa có linh căn/,
     );
     assert.throws(
-      () => effect(true, { run: activeRun, content: {}, rngFor }),
+      () => effect(true, { run: activeRun, content: {}, rngFor: playerRngFor }),
       /only awaken someone without a spirit root/,
     );
     assert.equal(activeRun.flags[TIEM_LONG_DAN_FLAG], undefined);
     assert.equal(blocker({ id: 'item.other', value: 'unchanged' }), 'unchanged');
+
+    const describeLines = patches.get(
+      patchKey('core/character/describe', 'itemUseEffectLines'),
+    );
+    const pillLines = describeLines(item);
+    assert.equal(pillLines.length, 5);
+    assert.match(pillLines.join('\n'), /mỗi hệ 16%/);
+    assert.match(pillLines.join('\n'), /mỗi hệ 5%/);
+    assert.deepEqual(describeLines({ id: 'item.other' }), ['Dòng có sẵn']);
+
+    const itemTileLook = patches.get(patchKey('hud/ui/itemTileLook', 'itemTileLook'));
+    assert.deepEqual(itemTileLook(item), {
+      className: 'existing-class',
+      style: { borderColor: 'red' },
+    });
+    assert.equal(itemTileLook({ id: 'item.other' }).className, 'pham-8 existing-class');
     assert.deepEqual(art, {
       kind: 'item',
       id: TIEM_LONG_DAN_ID,
@@ -122,9 +200,12 @@ test('the registered effect creates one pure root and blocks subsequent use', ()
   }
 });
 
-test('the item is registered as a phàm nhân pill with artwork and a numeric ID', async () => {
+test('the active 0.3.7c content registers the pill with concise copy, art, and a numeric ID', async () => {
   const content = JSON.parse(
-    await readFile(path.join(rootPath, 'assets', 'content-DiS_rV-L.json'), 'utf8'),
+    await readFile(
+      path.join(rootPath, 'assets', 'content-DqDVq01e-meridian-tuning-v1.json'),
+      'utf8',
+    ),
   );
   const pills = content['/content/items/pills.yaml'];
   const pill = pills.find((item) => item.id === TIEM_LONG_DAN_ID);
@@ -134,9 +215,10 @@ test('the item is registered as a phàm nhân pill with artwork and a numeric ID
   assert.equal(pill.pham_cap, 8);
   assert.equal(pill.canh_gioi, 0);
   assert.deepEqual(pill.dung, [{ [TIEM_LONG_DAN_EFFECT]: true }]);
-  assert.match(pill.mo_ta, /16%/);
-  assert.match(pill.mo_ta, /5%/);
-  assert.match(pill.mo_ta, /một viên trong đời/);
+  assert.equal(
+    pill.mo_ta,
+    'Đan chứa Hỗn Độn Bản Nguyên, có thể tái tạo kinh mạch và đan điền.',
+  );
 
   const registry = JSON.parse(
     await readFile(path.join(rootPath, 'data', 'item-id-registry.json'), 'utf8'),

@@ -5,6 +5,13 @@ export const TIEM_LONG_DAN_ART = '/assets/core-graphics/tiem-long-dan.webp';
 
 const FIVE_ELEMENTS = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
 const VARIANT_ELEMENTS = ['phong', 'loi', 'am', 'bang'];
+const NPC_USE_DATA_KEY = 'tiem_long_dan_used';
+const EFFECT_LINES = Object.freeze([
+  'Khai mệnh: Chắc chắn thức tỉnh một linh căn thuần khiết 100%.',
+  'Ngũ hành: Kim, Mộc, Thủy, Hỏa, Thổ — mỗi hệ 16%.',
+  'Dị linh căn: Phong, Lôi, Ám, Băng — mỗi hệ 5%.',
+  'Giới hạn: Chỉ dùng cho người chưa có linh căn; mỗi người một viên trong đời.',
+]);
 
 function readCoreExport(moduleId, exportName) {
   const moduleEntry = globalThis.__tuTienPatch?.[moduleId];
@@ -41,6 +48,70 @@ export function chooseTienLongRoot(roll) {
   };
 }
 
+function createTienLongRoot(ctx, userKey, spiritRootDef, rollElements) {
+  if (typeof ctx?.rngFor !== 'function') {
+    throw new TypeError('Tiềm Long Đan requires the game random-number API.');
+  }
+
+  const roll = ctx.rngFor(`${TIEM_LONG_DAN_ID}:${userKey}:element`).int(0, 99);
+  const choice = chooseTienLongRoot(roll);
+  const definition = spiritRootDef(ctx.content, choice.grade);
+  const root = rollElements(
+    ctx.rngFor(`${TIEM_LONG_DAN_ID}:${userKey}:root`),
+    definition,
+    choice.element,
+  );
+
+  if (
+    root?.pham !== choice.grade ||
+    !Array.isArray(root.he) ||
+    root.he.length !== 1 ||
+    root.he[0] !== choice.element
+  ) {
+    throw new Error(`Tiềm Long Đan produced an invalid ${choice.grade} spirit root.`);
+  }
+
+  return root;
+}
+
+function hasNpcUsedPill(run, npcId) {
+  const used = run?.modData?.core_gameplay?.[NPC_USE_DATA_KEY];
+  if (used === undefined) return false;
+  if (!used || typeof used !== 'object' || Array.isArray(used)) {
+    throw new TypeError('Tiềm Long Đan NPC usage data is invalid.');
+  }
+  return Object.prototype.hasOwnProperty.call(used, npcId) && used[npcId] === true;
+}
+
+function npcHasSpiritRoot(npc, isNoRoot) {
+  const root = npc?.spiritRoot;
+  return root != null && !isNoRoot(root.pham);
+}
+
+function markNpcUsedPill(run, npcId) {
+  if (!run || typeof run !== 'object') {
+    throw new TypeError('Tiềm Long Đan requires an active NPC game state.');
+  }
+  const modData = run.modData ??= {};
+  if (typeof modData !== 'object' || Array.isArray(modData)) {
+    throw new TypeError('Tiềm Long Đan game mod data is invalid.');
+  }
+  const coreData = modData.core_gameplay ??= {};
+  if (!coreData || typeof coreData !== 'object' || Array.isArray(coreData)) {
+    throw new TypeError('Tiềm Long Đan core gameplay data is invalid.');
+  }
+  const used = coreData[NPC_USE_DATA_KEY] ??= {};
+  if (!used || typeof used !== 'object' || Array.isArray(used)) {
+    throw new TypeError('Tiềm Long Đan NPC usage data is invalid.');
+  }
+  Object.defineProperty(used, npcId, {
+    value: true,
+    configurable: true,
+    enumerable: true,
+    writable: true,
+  });
+}
+
 export function installTienLongPillRules(tt, mod) {
   if (!tt || typeof tt.state !== 'function') {
     throw new TypeError('Tiềm Long Đan rules require the game state API.');
@@ -48,11 +119,20 @@ export function installTienLongPillRules(tt, mod) {
   if (!mod || typeof mod.modify !== 'function') {
     throw new TypeError('Tiềm Long Đan rules require a valid mod handle.');
   }
+  if (typeof mod.patch !== 'function') {
+    throw new TypeError('Tiềm Long Đan rules require the game patch API.');
+  }
 
   const registerEffect = readCoreExport('core/kernel/effects', 'registerEffect');
   const isNoRoot = readCoreExport('core/character/spirit_root', 'isNoRoot');
   const spiritRootDef = readCoreExport('core/character/spirit_root', 'spiritRootDef');
   const rollElements = readCoreExport('core/character/spirit_root', 'rollElements');
+  const npcItemUse = readCoreExport('core/character/npc_items', 'npcItemUse');
+  const itemUseEffectLines = readCoreExport(
+    'core/character/describe',
+    'itemUseEffectLines',
+  );
+  const itemTileLook = readCoreExport('hud/ui/itemTileLook', 'itemTileLook');
   const setModArt = readCoreExport('hud/art/modArt', 'setModArt');
 
   for (const [name, value] of Object.entries({
@@ -60,6 +140,9 @@ export function installTienLongPillRules(tt, mod) {
     isNoRoot,
     spiritRootDef,
     rollElements,
+    npcItemUse,
+    itemUseEffectLines,
+    itemTileLook,
     setModArt,
   })) {
     if (typeof value !== 'function') {
@@ -83,30 +166,84 @@ export function installTienLongPillRules(tt, mod) {
     if (!isNoRoot(character.linhCan?.pham)) {
       throw new Error('Tiềm Long Đan can only awaken someone without a spirit root.');
     }
-    if (typeof ctx.rngFor !== 'function') {
-      throw new TypeError('Tiềm Long Đan requires the game random-number API.');
-    }
-
-    const roll = ctx.rngFor(`${TIEM_LONG_DAN_ID}:element`).int(0, 99);
-    const choice = chooseTienLongRoot(roll);
-    const definition = spiritRootDef(ctx.content, choice.grade);
-    const root = rollElements(
-      ctx.rngFor(`${TIEM_LONG_DAN_ID}:root`),
-      definition,
-      choice.element,
+    character.linhCan = createTienLongRoot(
+      ctx,
+      'player',
+      spiritRootDef,
+      rollElements,
     );
+    (run.flags ??= {})[TIEM_LONG_DAN_FLAG] = true;
+  });
 
-    if (
-      root?.pham !== choice.grade ||
-      !Array.isArray(root.he) ||
-      root.he.length !== 1 ||
-      root.he[0] !== choice.element
-    ) {
-      throw new Error(`Tiềm Long Đan produced an invalid ${choice.grade} spirit root.`);
+  mod.patch('core/character/npc_items', 'npcItemUse', (original) => function (
+    ctx,
+    npcId,
+    npc,
+    item,
+    ...args
+  ) {
+    const result = original.call(this, ctx, npcId, npc, item, ...args);
+    if (item?.id !== TIEM_LONG_DAN_ID) return result;
+    if (typeof npcId !== 'string' || !npcId || !npc || !ctx?.run) {
+      throw new TypeError('Tiềm Long Đan NPC use requires an NPC and active game state.');
+    }
+    if (npcHasSpiritRoot(npc, isNoRoot) || hasNpcUsedPill(ctx.run, npcId)) {
+      return result;
     }
 
-    character.linhCan = root;
-    (run.flags ??= {})[TIEM_LONG_DAN_FLAG] = true;
+    return {
+      branch: 'use',
+      preview: 'Khai mệnh: thức tỉnh linh căn thuần khiết',
+      stackable: false,
+      single: true,
+      parts: [{
+        preview: 'Thức tỉnh một linh căn thuần khiết',
+        log: `${npc.ten || npcId} dùng Tiềm Long Đan, thức tỉnh linh căn.`,
+        apply: () => {
+          if (npcHasSpiritRoot(npc, isNoRoot) || hasNpcUsedPill(ctx.run, npcId)) {
+            throw new Error('Tiềm Long Đan NPC target is no longer eligible.');
+          }
+          const root = createTienLongRoot(
+            ctx,
+            `npc:${npcId}`,
+            spiritRootDef,
+            rollElements,
+          );
+          markNpcUsedPill(ctx.run, npcId);
+          npc.spiritRoot = root;
+        },
+      }],
+    };
+  });
+
+  mod.patch(
+    'core/character/describe',
+    'itemUseEffectLines',
+    (original) => function (item, ...args) {
+      const lines = original.call(this, item, ...args);
+      if (item?.id !== TIEM_LONG_DAN_ID) return lines;
+      if (!Array.isArray(lines)) {
+        throw new TypeError('Tiềm Long Đan item effect lines are invalid.');
+      }
+      return [...lines, ...EFFECT_LINES];
+    },
+  );
+
+  mod.patch('hud/ui/itemTileLook', 'itemTileLook', (original) => function (
+    item,
+    ...args
+  ) {
+    const look = original.call(this, item, ...args);
+    if (item?.id !== TIEM_LONG_DAN_ID || typeof look?.className !== 'string') {
+      return look;
+    }
+    return {
+      ...look,
+      className: look.className
+        .split(/\s+/)
+        .filter((className) => className !== 'pham-8')
+        .join(' '),
+    };
   });
 
   mod.modify('itemUseBlock', (args) => {

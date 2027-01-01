@@ -1,7 +1,9 @@
 import json
 import re
 from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
+from zipfile import ZipFile
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -14,6 +16,9 @@ DATA = ROOT / "data"
 REGISTRY_PATH = DATA / "item-id-registry.json"
 WORKBOOK_PATH = DATA / "danh-sach-vat-pham.xlsx"
 RUNTIME_MAP_PATH = ASSETS / "item-id-map.js"
+INDEX_PATH = ROOT / "index.html"
+CORE_MOD_ITEMS_PATH = ASSETS / "core-graphics" / "core-mod-items.js"
+PHAN_QUYET_PACKAGE_PATH = ROOT / "mods" / "phan_quyet.zip"
 LEGACY_SEQUENCE_WIDTH = 100_000
 SEQUENCE_WIDTH = 1_000
 MAX_SEQUENCE = SEQUENCE_WIDTH - 1
@@ -28,14 +33,205 @@ HEADER_FILL = PatternFill("solid", fgColor="7B211A")
 HEADER_FONT = Font(bold=True, color="FFF6DF")
 
 
-def read_items():
-    content_files = sorted(ASSETS.glob("content-*.json"))
-    if len(content_files) != 1:
+class ContentAssetParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.paths = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if (
+            tag == "link"
+            and attributes.get("rel") == "preload"
+            and attributes.get("as") == "fetch"
+            and "content-" in attributes.get("href", "")
+        ):
+            self.paths.append(attributes["href"])
+
+
+def current_content_path():
+    parser = ContentAssetParser()
+    parser.feed(INDEX_PATH.read_text(encoding="utf-8"))
+    if len(parser.paths) != 1:
         raise RuntimeError(
-            f"Expected exactly one content-*.json file, found {len(content_files)}."
+            f"Expected one preloaded game content file in {INDEX_PATH.name}, "
+            f"found {len(parser.paths)}."
+        )
+    path = ASSETS / Path(parser.paths[0]).name
+    if not path.is_file():
+        raise RuntimeError(f"Preloaded game content file is missing: {path}.")
+    return path
+
+
+def add_mod_item(items, item):
+    existing = items.get(item["id"])
+    if existing:
+        if existing["name"] != item["name"] or existing["type"] != item["type"]:
+            raise RuntimeError(f"Conflicting mod item definition: {item['id']}.")
+        return
+    items[item["id"]] = item
+
+
+def decode_js_string(value):
+    normalized = re.sub(
+        r"\\x([0-9a-fA-F]{2})",
+        lambda match: "\\u00" + match.group(1),
+        value,
+    )
+    return json.loads(f'"{normalized}"')
+
+
+def js_number_field(source, name):
+    match = re.search(
+        rf"\b{re.escape(name)}\s*:\s*(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)",
+        source,
+        re.IGNORECASE,
+    )
+    return float(match.group(1)) if match else None
+
+
+def read_hong_tran_tien_items(items):
+    source = ASSETS / "core-mods" / "hong_tran_tien" / "main.js"
+    if not source.is_file():
+        raise RuntimeError(f"Hồng Trần Tiên item source is missing: {source}.")
+
+    pattern = re.compile(
+        r'id:"(item\.[a-z0-9_]+)",ten:"((?:\\.|[^"\\])*)",loai:"([a-z_]+)"'
+    )
+    source_text = source.read_text(encoding="utf-8")
+    matches = list(pattern.finditer(source_text))
+    for index, match in enumerate(matches):
+        item_id, encoded_name, item_type = match.groups()
+        next_start = matches[index + 1].start() if index + 1 < len(matches) else len(source_text)
+        item_data = source_text[match.end() : next_start]
+        description_match = re.search(
+            r'mo_ta:"((?:\\.|[^"\\])*)"', item_data
+        )
+        add_mod_item(
+            items,
+            {
+                "id": item_id,
+                "name": decode_js_string(encoded_name),
+                "type": item_type,
+                "description": (
+                    decode_js_string(description_match.group(1))
+                    if description_match
+                    else None
+                ),
+                "quality": js_number_field(item_data, "pham_cap"),
+                "realm": js_number_field(item_data, "canh_gioi"),
+                "price": js_number_field(item_data, "gia"),
+                "source": "Hồng Trần Tiên (core mod)",
+                "details": {},
+            },
         )
 
-    data = json.loads(content_files[0].read_text(encoding="utf-8"))
+
+def read_core_mod_items(items):
+    if not CORE_MOD_ITEMS_PATH.is_file():
+        raise RuntimeError(f"Core mod item definitions are missing: {CORE_MOD_ITEMS_PATH}.")
+    source = CORE_MOD_ITEMS_PATH.read_text(encoding="utf-8")
+    match = re.search(r"String\.raw`([\s\S]*?)`", source)
+    if not match:
+        raise RuntimeError("Could not read the core mod item definitions.")
+    content = json.loads(match.group(1))
+    for source_path, records in content.items():
+        if not isinstance(records, list):
+            raise RuntimeError(f"Invalid core mod item list: {source_path}.")
+        for record in records:
+            item_id = record.get("id")
+            name = record.get("ten")
+            item_type = record.get("loai")
+            if not all(isinstance(value, str) and value for value in (item_id, name, item_type)):
+                raise RuntimeError(f"Incomplete core mod item in {source_path}.")
+            add_mod_item(
+                items,
+                {
+                    "id": item_id,
+                    "name": name,
+                    "type": item_type,
+                    "description": record.get("mo_ta"),
+                    "quality": record.get("pham_cap"),
+                    "realm": record.get("canh_gioi"),
+                    "price": record.get("gia"),
+                    "source": "Core gameplay mod",
+                    "details": {
+                        key: record[key]
+                        for key in DETAIL_FIELDS
+                        if record.get(key) is not None
+                    },
+                },
+            )
+
+
+def yaml_number_field(source, name):
+    match = re.search(rf"(?m)^\s+{re.escape(name)}:\s*(-?\d+(?:\.\d+)?)\s*$", source)
+    if not match:
+        return None
+    number = float(match.group(1))
+    return int(number) if number.is_integer() else number
+
+
+def yaml_folded_field(source, name):
+    lines = source.splitlines()
+    for index, line in enumerate(lines):
+        match = re.match(rf"^(\s+){re.escape(name)}:\s*(.*?)\s*$", line)
+        if not match:
+            continue
+        indentation, value = len(match.group(1)), match.group(2)
+        if value not in (">", "|", ">-", "|-"):
+            return value.strip("\"'")
+        collected = []
+        for content_line in lines[index + 1 :]:
+            if content_line.strip() and len(content_line) - len(content_line.lstrip()) <= indentation:
+                break
+            if content_line.strip():
+                collected.append(content_line.strip())
+        separator = "\n" if value.startswith("|") else " "
+        return separator.join(collected)
+    return None
+
+
+def read_phan_quyet_items(items):
+    if not PHAN_QUYET_PACKAGE_PATH.is_file():
+        raise RuntimeError(
+            f"Phần Quyết item package is missing: {PHAN_QUYET_PACKAGE_PATH}."
+        )
+
+    with ZipFile(PHAN_QUYET_PACKAGE_PATH) as package:
+        source = "phan_quyet/content/items/phan_quyet.yaml"
+        if source not in package.namelist():
+            raise RuntimeError(f"Phần Quyết item data is missing from its package.")
+        content = package.read(source).decode("utf-8-sig")
+
+    blocks = re.split(r"(?m)^-\s+id:\s*", content)[1:]
+    for block in blocks:
+        item_id = block.splitlines()[0].strip()
+        if not item_id.startswith("item."):
+            continue
+        name_match = re.search(r"(?m)^\s+ten:\s*(.*?)\s*$", block)
+        type_match = re.search(r"(?m)^\s+loai:\s*(.*?)\s*$", block)
+        if not name_match or not type_match:
+            raise RuntimeError(f"Incomplete Phần Quyết item definition: {item_id}.")
+        add_mod_item(
+            items,
+            {
+                "id": item_id,
+                "name": name_match.group(1).strip("\"'"),
+                "type": type_match.group(1).strip("\"'"),
+                "description": yaml_folded_field(block, "mo_ta"),
+                "quality": yaml_number_field(block, "pham_cap"),
+                "realm": yaml_number_field(block, "canh_gioi"),
+                "price": yaml_number_field(block, "gia"),
+                "source": "Phần Quyết (optional mod package)",
+                "details": {},
+            },
+        )
+
+
+def read_items():
+    content_path = current_content_path()
+    data = json.loads(content_path.read_text(encoding="utf-8"))
     items = {}
 
     def visit(value, source):
@@ -76,6 +272,10 @@ def read_items():
     for source, value in data.items():
         if source.startswith("/content/items/"):
             visit(value, source)
+
+    read_core_mod_items(items)
+    read_hong_tran_tien_items(items)
+    read_phan_quyet_items(items)
 
     if not items:
         raise RuntimeError("No game item records were found.")

@@ -5,15 +5,14 @@ Các gói lõi được nạp tự động, không xuất hiện trong Cấu hì
 - Vạn Kiếp Họa Đồ Giám: ảnh NPC, nhân vật, quái và linh thú.
 - Đồ Họa Pixel: sân đấu pixel, cảnh nền theo vùng và hai mẫu nhân vật Pixel trong bộ chọn Tạo hình nhân vật.
 - Sơn Hà Đồ: tile màu cho nền bản đồ; không đổi dữ liệu bản đồ hay save.
-- Di Hồn Hoán Xá v1.3.6 (Stmfko): bí pháp đoạt xá, Tỏa Hồn Quan, lô đỉnh, trận thức hải và các luật đi kèm. Dùng mặc định của mod, không có bảng chỉnh riêng.
 
 Để tránh chồng hình, Họa Đồ Giám nạp trước Pixel và giữ các móc ảnh nhân vật/quái; Pixel dùng móc phối hợp cho hai mẫu nhân vật. Hiệu ứng đấu pháp vẫn dùng sprite riêng, còn luật đấu pháp và tâm pháp nằm trong mô-đun lõi gameplay, không gắn vào mod đồ họa. Skill 3D của Họa Đồ Giám vẫn tắt. Sơn Hà Đồ chỉ thay URL tile nền. Tài nguyên đồ họa nằm trong `assets/core-graphics` và được nạp từ cùng máy chủ.
 
-Không mod nào khóa Tỉ thí. Di Hồn giữ ID dữ liệu cũ để save đã dùng mod tiếp tục tương thích. Nếu bản mod Di Hồn cũ còn được cài, bản lõi sẽ nạp trước và bỏ qua bản trùng ID. Khi cập nhật bundle game, chạy `node .\scripts\patch_core_mod_runtime.mjs` để tạo bundle lõi và đồng bộ URL cache mới cho các chunk dùng chung.
+Không mod nào khóa Tỉ thí. Khi cập nhật bundle game, chạy `node .\scripts\patch_core_mod_runtime.mjs` để tạo bundle lõi và đồng bộ URL cache mới cho các chunk dùng chung.
 
-Trong Cấu hình lõi có một nút rất nhỏ để mở công cụ nhập ID số tối đa 5 chữ số và số lượng vật phẩm. Danh sách ID, tên và mô tả nằm trong `data/danh-sach-vat-pham.xlsx`; ID được quản lý bằng `data/item-id-registry.json` và có thể tạo lại bằng `python .\scripts\generate_item_catalog.py`. Nút ẩn chỉ là giao diện; đây không phải cơ chế bảo vệ chống chỉnh sửa dữ liệu ở phía trình duyệt.
+Trong Cấu hình lõi có một nút rất nhỏ để mở công cụ nhập ID số tối đa 5 chữ số và số lượng vật phẩm. Danh sách ID, tên và mô tả nằm trong `data/danh-sach-vat-pham.xlsx`; ID được quản lý bằng `data/item-id-registry.json` và có thể tạo lại bằng `python .\scripts\generate_item_catalog.py`. Danh mục gồm vật phẩm game, vật phẩm Hồng Trần Tiên và vật phẩm Phần Quyết; Phần Quyết vẫn cần cài trong Cấu hình → Mods trước khi dùng vật phẩm của mod. Nút ẩn chỉ là giao diện; đây không phải cơ chế bảo vệ chống chỉnh sửa dữ liệu ở phía trình duyệt.
 
-Hai chiêu Băng Quỷ và Vạn Cổ có hiệu ứng riêng theo ID, dùng sprite sheet PVFX Foundry CC0 trong `assets/core-graphics/do_hoa_pixel/fx/pvfx`; giấy phép gốc nằm cùng thư mục. Cơ chế hiến tế chỉ tác động lên Quỷ Hồn đang xuất trận, không hiến tế Linh Thú.
+Băng Quỷ Bạo Táng, Vạn Cổ Phệ Huyết Vũ, U Minh Táng Hồn Lục và Vạn Cổ Chân Linh Chú được đăng ký trong lõi từ `assets/core-graphics/core-mod-items.js`. Hai chiêu Băng Quỷ và Vạn Cổ có hiệu ứng riêng theo ID, dùng sprite sheet PVFX Foundry CC0 trong `assets/core-graphics/do_hoa_pixel/fx/pvfx`; giấy phép gốc nằm cùng thư mục. Cơ chế hiến tế chỉ tác động lên Quỷ Hồn đang xuất trận, không hiến tế Linh Thú.
 
 Tâm pháp U Minh và Vạn Cổ dùng đồ họa tâm pháp có sẵn. Mức giảm Ngự lực riêng của chúng được áp dụng theo loại triệu hồi, lấy mức tâm pháp cao nhất cùng loại và không giảm Ngự lực cho Linh Thú.
 

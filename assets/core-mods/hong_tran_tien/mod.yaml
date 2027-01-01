@@ -1,0 +1,10 @@
+id: hong_tran_tien
+name: Hồng Trần Tiên
+version: 7.11.13
+game_version: 0.3.7c
+api_version: 1
+author: Mod by Mạnh Nguyễn
+description: Hồng Trần Tiên
+script: main.js
+
+styles: [styles/toolbar.css]

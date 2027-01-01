@@ -104,7 +104,11 @@ export function khoiTaoTaoNhanVat(tt, mod, { asset, heroIds, onApplied }) {
 
   let dangMo = false;
 
-  function moBang() {
+  window.addEventListener('ldt:first-life-created', ({ detail }) => {
+    if (String(run()?.seed) === detail) moBang(true);
+  });
+
+  function moBang(firstLife = false) {
     if (dangMo) return;
     const r = run();
     if (!r?.nhanVat) { tt.ui.toast('Chưa vào kiếp nào để tạo nhân vật.'); return; }
@@ -112,17 +116,14 @@ export function khoiTaoTaoNhanVat(tt, mod, { asset, heroIds, onApplied }) {
     const seed = seedHienTai();
     let ten = r.nhanVat.ten || '';
     let gioi = r.nhanVat.gioiTinh === 'nu' ? 'nu' : 'nam';
-
+    let applied = false;
     const nen = document.createElement('div');
     nen.className = 'hdg-tnv-nen';
     const hop = document.createElement('div');
-    // 'hud-khung' là lớp khung của game: thiếu nó thì nút của game trong hộp hiện kiểu thô của trình duyệt
     hop.className = 'hdg-tnv-hop hud-khung';
-
     const tieuDe = document.createElement('div');
     tieuDe.className = 'hdg-tnv-tieude';
     tieuDe.textContent = 'Tạo nhân vật';
-
     const nhanTen = document.createElement('div');
     nhanTen.className = 'hdg-tnv-nhan';
     nhanTen.textContent = '1. Đạo danh';
@@ -132,7 +133,6 @@ export function khoiTaoTaoNhanVat(tt, mod, { asset, heroIds, onApplied }) {
     oTen.placeholder = 'Nhập tên nhân vật…';
     oTen.value = ten;
     oTen.oninput = () => { ten = oTen.value; };
-
     const nhanGioi = document.createElement('div');
     nhanGioi.className = 'hdg-tnv-nhan';
     nhanGioi.textContent = '2. Giới tính';
@@ -145,44 +145,69 @@ export function khoiTaoTaoNhanVat(tt, mod, { asset, heroIds, onApplied }) {
       b.type = 'button';
       b.className = 'hdg-tnv-nut';
       b.textContent = txt;
-      b.onclick = () => { gioi = k; veNutGioi(); veLuoi(); };
+      b.onclick = () => { if (gioi !== k) { gioi = k; veNutGioi(); veLuoi(); } };
       nutGioi[k] = b;
       hangGioi.append(b);
     }
-
     const nhanHinh = document.createElement('div');
     nhanHinh.className = 'hdg-tnv-nhan';
     nhanHinh.textContent = '3. Tạo hình (bấm một mẫu rồi "Áp dụng tạo hình này")';
     const luoi = document.createElement('div');
     const veLuoi = () => {
+      applied = false;
+      nutOk.disabled = firstLife;
       luoi.replaceChildren();
-      mountHeroSelectorPanel(luoi, tt, { asset, heroIds, gioiTinh: gioi, onApplied });
+      mountHeroSelectorPanel(luoi, tt, { asset, heroIds, gioiTinh: gioi, onApplied: (...args) => {
+        applied = true;
+        nutOk.disabled = false;
+        onApplied?.(...args);
+      } });
     };
-
     const chan = document.createElement('div');
     chan.className = 'hdg-tnv-chan';
-    const nutSau = document.createElement('button');
-    nutSau.type = 'button';
-    nutSau.className = 'hdg-tnv-nut';
-    nutSau.textContent = 'Để sau';
     const dong = () => { dangMo = false; nen.remove(); };
-    nutSau.onclick = () => { danhDauXong(seed); dong(); };
+    if (!firstLife) {
+      const nutSau = document.createElement('button');
+      nutSau.type = 'button';
+      nutSau.className = 'hdg-tnv-nut';
+      nutSau.textContent = 'Để sau';
+      nutSau.onclick = () => { danhDauXong(seed); dong(); };
+      chan.append(nutSau);
+    }
     const nutOk = document.createElement('button');
     nutOk.type = 'button';
     nutOk.className = 'hdg-tnv-nut is-on';
-    nutOk.textContent = 'Bắt đầu tu tiên';
-    nutOk.onclick = () => {
+    nutOk.textContent = firstLife ? 'Xác nhận và bắt đầu' : 'Bắt đầu tu tiên';
+    nutOk.onclick = async () => {
+      if (nutOk.disabled || (firstLife && !applied)) return;
+      if (seedHienTai() !== seed) { dong(); return; }
       const sach = ten.trim();
       if (!sach) { tt.ui.toast('Vui lòng nhập tên nhân vật.'); return; }
       const heroId = resolveActiveHeroId(run(), heroIds);
+      if (firstLife && !heroId) { tt.ui.toast('Hãy áp dụng một tạo hình trước.'); return; }
+      nutOk.disabled = true;
+      try {
+        await tt.game.modAction(MOD_ID, 'tao_nhan_vat', { ten: sach, gioiTinh: gioi, heroId, syncDaoLu: true });
+      } catch (error) {
+        nutOk.disabled = false;
+        mod.log('tao_nhan_vat lỗi', error?.message);
+        tt.ui.toast('Chưa thể xác nhận nhân vật. Hãy thử lại.');
+        return;
+      }
+      if (seedHienTai() !== seed) { dong(); return; }
       saveActiveHeroId(tt, run(), heroId);
       danhDauXong(seed);
-      goiAction({ ten: sach, gioiTinh: gioi, heroId, syncDaoLu: true });
       dong();
+      if (firstLife) {
+        try {
+          const { showAwakening } = await import('../../../awakening-intro.mjs');
+          if (seedHienTai() === seed) await showAwakening();
+        } catch (error) { mod.log('Không mở được đoạn thức tỉnh', error?.message); }
+      }
       onApplied?.();
       tt.ui.toast(`Khởi tạo thành công: ${sach} (${gioi === 'nu' ? 'Nữ' : 'Nam'})`);
     };
-    chan.append(nutSau, nutOk);
+    chan.append(nutOk);
 
     const dau = document.createElement('div');
     dau.className = 'hdg-tnv-dau';

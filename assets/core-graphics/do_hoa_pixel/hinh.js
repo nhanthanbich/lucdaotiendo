@@ -1,7 +1,7 @@
 // Doi chan dung dang hien trong tran (cua game hay cua mod khac) thanh nhan vat pixel.
 import { napAnh } from './canh.js';
 import { NHAN_VAT, THU } from './nhan_vat.js';
-import { maCua } from './nhan_vat_chinh.js';
+import { HAI, maCua } from './nhan_vat_chinh.js';
 import { tenQuai } from './quai.js';
 
 const muaDich = (u) => { const k = /^enemy_body\/(.+)$/.exec(tenQuai(u))?.[1]; return k && 'q_' + k in NHAN_VAT ? 'q_' + k : ''; };
@@ -13,6 +13,11 @@ async function taiAnh(u) {
   const r = await fetch(u, { mode: 'cors' }).catch(() => fetch(u, { mode: 'cors', cache: 'reload' }));
   if (!r.ok) throw new Error(`anh ${r.status}`);
   return createImageBitmap(await r.blob());
+}
+
+export function huongChuanAnh(ten) {
+  const key = String(ten ?? '');
+  return /^enemy_body\//.test(key) || key in HAI ? -1 : 1;
 }
 
 function gomMau(px, n) { // gom ve n mau, giu chat pixel
@@ -63,10 +68,10 @@ function haPixel(im, cao) {
 }
 
 // tra ve mot hinh cho bo dung canh; loi thi nem ra de noi goi giu chan dung goc
-export function layHinh(url, hang, ta) {
+export function layHinh(url, hang) {
   const nm = maCua(url) || muaDich(url);
-  if (nm) return giu('nv:' + nm, async () => { const s = JSON.parse(JSON.stringify(NHAN_VAT[nm])); for (const m of s.manh) { m.anh = await napAnh(m.u); delete m.u; } for (const z of [...Object.values(s.tranh ?? {}), ...Object.values(s.to ?? {})]) { z.anh = await napAnh(z.u); delete z.u; } if (s.mat) s.matA = await napAnh(s.mat); s.cao = s.h; s.lech = 0; return s; });
+  if (nm) return giu('nv:' + nm, async () => { const s = JSON.parse(JSON.stringify(NHAN_VAT[nm])); if (nm in HAI) s.f = huongChuanAnh(nm); for (const m of s.manh) { m.anh = await napAnh(m.u); delete m.u; } for (const z of [...Object.values(s.tranh ?? {}), ...Object.values(s.to ?? {})]) { z.anh = await napAnh(z.u); delete z.u; } if (s.mat) s.matA = await napAnh(s.mat); s.cao = s.h; s.lech = 0; return s; });
   const cao = hang === 'boss' ? 172 : hang === 'tinh_anh' ? 158 : 146;
-  return giu(`${cao}|${ta}|${url}`, async () => { const im = await taiAnh(url), a = haPixel(im, cao); im.close?.();
-    return { manh: [{ anh: a, x: 0, y: 0 }], px: a.px, py: a.h - 2, h: a.h - 4, cao: a.h - 4, lech: 0, nguc: [6, Math.round((a.h - 4) * 0.62)], f: ta && !/^enemy_/.test(tenQuai(url)) || /^(?:pet|hh)_/.test(tenQuai(url)) ? 1 : -1, loai: 'thuong', thu: laThu(url), rongBong: Math.max(26, Math.min(64, Math.round(a.w * 0.36))) }; });
+  return giu(`${cao}|${url}`, async () => { const im = await taiAnh(url), a = haPixel(im, cao); im.close?.();
+    return { manh: [{ anh: a, x: 0, y: 0 }], px: a.px, py: a.h - 2, h: a.h - 4, cao: a.h - 4, lech: 0, nguc: [6, Math.round((a.h - 4) * 0.62)], f: huongChuanAnh(tenQuai(url)), loai: 'thuong', thu: laThu(url), rongBong: Math.max(26, Math.min(64, Math.round(a.w * 0.36))) }; });
 }

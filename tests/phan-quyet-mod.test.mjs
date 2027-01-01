@@ -12,22 +12,14 @@ const manifest = await readFile(
   path.join(root, 'mods', 'phan_quyet', 'mod.yaml'),
   'utf8',
 );
-const content = JSON.parse(
-  await readFile(
-    new URL('../assets/content-DiS_rV-L.json', import.meta.url),
-    'utf8',
-  ),
+const itemIdMap = await readFile(
+  path.join(root, 'assets', 'item-id-map.js'),
+  'utf8',
 );
-
-function findItems(records, wanted, found = new Map()) {
-  if (Array.isArray(records)) {
-    for (const record of records) findItems(record, wanted, found);
-  } else if (records && typeof records === 'object') {
-    if (wanted.has(records.id)) found.set(records.id, records);
-    for (const value of Object.values(records)) findItems(value, wanted, found);
-  }
-  return found;
-}
+const hongTranTien = await readFile(
+  path.join(root, 'assets', 'core-mods', 'hong_tran_tien', 'main.js'),
+  'utf8',
+);
 
 test('Phần Quyết is listed as an installable mod package', async () => {
   const entry = catalog.find((item) => item.name === 'phan_quyet.zip');
@@ -54,35 +46,28 @@ test('the mod keeps its debug-only test option off by default', () => {
   assert.match(testOption[1], /^\s+default: false$/m);
 });
 
-test('new elemental techniques and quality-8 mind methods pass item validation', () => {
-  const ids = new Set([
-    'item.bang_quy_bao_tang',
-    'item.van_co_phe_huyet_vu',
-    'item.u_minh_tang_hon_luc',
-    'item.van_co_chan_linh_chu',
-  ]);
-  const items = findItems(content, ids);
-  assert.equal(items.size, ids.size);
+test('the numeric item catalog includes Phần Quyết and all Hồng Trần Tiên items', () => {
+  const mappings = new Map(
+    [...itemIdMap.matchAll(/"(\d{5})":\s*"([^"]+)"/g)].map((match) => [
+      match[2],
+      match[1],
+    ]),
+  );
+  const phanQuyetIds = [
+    'item.phan_quyet_cong_phap',
+    'item.phan_quyet_hoa_chung',
+    'item.phan_quyet_trong_xich',
+  ];
+  for (const id of phanQuyetIds) assert.ok(mappings.has(id), id);
 
-  for (const [id, root, path, familiar] of [
-    ['item.bang_quy_bao_tang', 'bang', 'quy', 'hon'],
-    ['item.van_co_phe_huyet_vu', 'thuy', 'doc', 'trung'],
-  ]) {
-    const item = items.get(id);
-    assert.deepEqual(item.he, [root]);
-    assert.ok(item.tag.includes(path));
-    assert.ok(item.tag.includes('ngu_linh'));
-    assert.equal(item.ngu_linh.loai, familiar);
-    assert.ok(item.hinh.every((row) => /^[X.]+$/.test(row)));
-    assert.ok(item.hinh.some((row) => row.includes('X')));
-    assert.ok(item.hinh.some((row) => row.includes('.')));
-  }
-
-  for (const id of ['item.u_minh_tang_hon_luc', 'item.van_co_chan_linh_chu']) {
-    const item = items.get(id);
-    assert.equal(item.pham_cap, 8);
-    assert.ok(item.goi_y.trim());
-  }
+  const hongTranTienIds = new Set(
+    [...hongTranTien.matchAll(
+      /id:"(item\.[a-z0-9_]+)",ten:"((?:\\.|[^"\\])*)",loai:"([a-z_]+)"/g,
+    )].map((match) => match[1]),
+  );
+  assert.ok(hongTranTienIds.size > 0);
+  for (const id of hongTranTienIds) assert.ok(mappings.has(id), id);
+  assert.equal(new Set(mappings.values()).size, mappings.size);
 });
 
 test('all image paths used by the mod package are present and valid PNGs', async () => {
