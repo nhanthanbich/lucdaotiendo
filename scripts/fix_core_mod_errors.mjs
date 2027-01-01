@@ -9,15 +9,32 @@ let bundle = await readFile(bundlePath, 'utf8');
 
 const prefixOld = 'else if(!C.startsWith(`${O}.${p.id}_`))b(h("id mới phải dạng {prefix}.{mod}_<tên>",{prefix:O,mod:p.id}),C,w);';
 const prefixNew = 'else if(!(globalThis.__tuTienCoreModIds||[]).includes(p.id)&&!C.startsWith(`${O}.${p.id}_`))b(h("id mới phải dạng {prefix}.{mod}_<tên>",{prefix:O,mod:p.id}),C,w);';
-if (!bundle.includes(prefixOld)) throw new Error('Missing prefix anchor');
-bundle = bundle.replace(prefixOld, prefixNew);
+if (bundle.includes(prefixOld)) {
+  bundle = bundle.replace(prefixOld, prefixNew);
+} else if (!bundle.includes(prefixNew)) {
+  throw new Error('Missing prefix anchor');
+}
 
 const uuaOld = 'const uua=/^(data:|blob:|https:|\\/mods\\/|\\/img\\/)/;';
 const uuaNew = 'const uua=/^(data:|blob:|https:|\\/mods\\/|\\/img\\/|\\/assets\\/core-(?:mods|graphics)\\/)/;';
-if (!bundle.includes(uuaOld)) throw new Error('Missing uua anchor');
-bundle = bundle.replace(uuaOld, uuaNew);
+if (bundle.includes(uuaOld)) {
+  bundle = bundle.replace(uuaOld, uuaNew);
+} else if (!bundle.includes(uuaNew)) {
+  throw new Error('Missing uua anchor');
+}
+
+bundle = bundle.replace(/\.css\?core-runtime-v2/g, '.css');
+bundle = bundle.replace('src:"/icon.svg"', 'src:"/pwa-192.png"');
 
 await writeFile(bundlePath, bundle, 'utf8');
+
+const httPath = path.join(root, 'assets', 'core-mods', 'hong_tran_tien', 'main.js');
+let htt = await readFile(httPath, 'utf8');
+const toastStr = ',n.ui.toast("Mod H\\u1ed3ng Tr\\u1ea7n Ti\\xean \\u0111\\xe3 n\\u1ea1p")';
+if (htt.includes(toastStr)) {
+  htt = htt.replace(toastStr, '');
+  await writeFile(httPath, htt, 'utf8');
+}
 
 const contentPath = path.join(root, 'assets', 'content-DqDVq01e-meridian-tuning-v1.json');
 const content = JSON.parse(await readFile(contentPath, 'utf8'));

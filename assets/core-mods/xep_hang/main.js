@@ -79,8 +79,26 @@ function readSnapshot(data) {
 
 (window.tuTienMods ??= []).push({
   id: MOD_ID,
-  boot(tt, mod) {
+  ready(tt) {
     let refreshPending = false;
+    const refreshRankings = () => {
+      const run = tt.state()?.run;
+      if (!run || refreshPending) return;
+      const lastYear = run.modData?.[MOD_ID]?.lastUpdatedYear;
+      if (Number.isFinite(lastYear) && run.nam - lastYear < REFRESH_INTERVAL) return;
+      refreshPending = true;
+      Promise.resolve(tt.game.modAction(MOD_ID, 'refresh_rankings', {}))
+        .catch((error) => {
+          console.error('[Bảng xếp hạng] Không thể cập nhật dữ liệu:', error);
+        })
+        .finally(() => {
+          refreshPending = false;
+        });
+    };
+    tt.subscribe(refreshRankings);
+    refreshRankings();
+  },
+  boot(tt, mod) {
     mod.addAction('refresh_rankings', (ctx, _args, h) => {
       const data = h.data() ?? {};
       const tienGioiNpcIds = Array.isArray(data.tienGioiNpcIds)
@@ -101,21 +119,6 @@ function readSnapshot(data) {
       });
       return 'khong_tick';
     });
-    const refreshRankings = () => {
-      const run = tt.state()?.run;
-      if (!run || refreshPending) return;
-      const lastYear = run.modData?.[MOD_ID]?.lastUpdatedYear;
-      if (Number.isFinite(lastYear) && run.nam - lastYear < REFRESH_INTERVAL) return;
-      refreshPending = true;
-      Promise.resolve(tt.game.modAction(MOD_ID, 'refresh_rankings', {}))
-        .catch((error) => {
-          console.error('[Bảng xếp hạng] Không thể cập nhật dữ liệu:', error);
-        })
-        .finally(() => {
-          refreshPending = false;
-        });
-    };
-    tt.subscribe(refreshRankings);
 
     mod.ui.addPanel({
       id: 'bang_xep_hang',
@@ -208,11 +211,23 @@ function readSnapshot(data) {
           element.append(updated);
         };
 
+        let renderedYear = null;
+        let renderedBoard = null;
         const unsubscribe = tt.subscribe(() => {
+          const run = tt.state()?.run;
+          const year = run?.modData?.[MOD_ID]?.lastUpdatedYear ?? run?.nam ?? null;
+          if (year === renderedYear && activeBoard === renderedBoard) return;
+          renderedYear = year;
+          renderedBoard = activeBoard;
           render();
         });
+        const initRun = tt.state()?.run;
+        renderedYear = initRun?.modData?.[MOD_ID]?.lastUpdatedYear ?? initRun?.nam ?? null;
+        renderedBoard = activeBoard;
         render();
-        refreshRankings();
+        if (initRun && !initRun.modData?.[MOD_ID]?.snapshot) {
+          Promise.resolve(tt.game.modAction(MOD_ID, 'refresh_rankings', {})).catch(() => {});
+        }
         return unsubscribe;
       },
     });

@@ -8,8 +8,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(
   await readFile(path.join(root, 'mods', 'index.json'), 'utf8'),
 );
-const manifest = await readFile(
-  path.join(root, 'mods', 'phan_quyet', 'mod.yaml'),
+const coreRuntime = await readFile(
+  path.join(root, 'assets', 'core-runtime-v2.js'),
   'utf8',
 );
 const itemIdMap = await readFile(
@@ -21,29 +21,15 @@ const hongTranTien = await readFile(
   'utf8',
 );
 
-test('Phần Quyết is listed as an installable mod package', async () => {
-  const entry = catalog.find((item) => item.name === 'phan_quyet.zip');
-  assert.ok(entry);
-  assert.equal(entry.kind, 'zip');
-  assert.equal(entry.source, 'install');
-  assert.ok(Number.isSafeInteger(entry.size) && entry.size > 0);
-
-  const packagePath = path.join(root, 'mods', entry.name);
-  const [metadata, signature] = await Promise.all([
-    stat(packagePath),
-    readFile(packagePath),
-  ]);
-  assert.equal(metadata.size, entry.size);
-  assert.equal(signature.readUInt32LE(0), 0x04034b50);
+test('Phần Quyết is built into core-runtime-v2 and not listed as an external zip mod', () => {
+  assert.equal(catalog.some((item) => item.name.includes('phan_quyet')), false);
+  assert.match(coreRuntime, /phan_quyet:\s*Object\.freeze\(/);
 });
 
-test('the mod keeps its debug-only test option off by default', () => {
-  assert.match(manifest, /^id: phan_quyet$/m);
-  const testOption = manifest.match(
-    /- key: che_do_test([\s\S]*?)(?=\n  - key:|\nscript:)/,
-  );
-  assert.ok(testOption);
-  assert.match(testOption[1], /^\s+default: false$/m);
+test('the core module keeps its debug-only test option off by default', () => {
+  const block = coreRuntime.match(/phan_quyet:\s*Object\.freeze\([\s\S]*?che_do_test:\s*(true|false)/);
+  assert.ok(block);
+  assert.equal(block[1], 'false');
 });
 
 test('the numeric item catalog includes Phần Quyết and all Hồng Trần Tiên items', () => {
@@ -70,8 +56,8 @@ test('the numeric item catalog includes Phần Quyết and all Hồng Trần Ti�
   assert.equal(new Set(mappings.values()).size, mappings.size);
 });
 
-test('all image paths used by the mod package are present and valid PNGs', async () => {
-  const imageRoot = path.join(root, 'mods', 'phan_quyet', 'img');
+test('all image paths used by the core module are present and valid PNGs', async () => {
+  const imageRoot = path.join(root, 'assets', 'core-mods', 'phan_quyet', 'img');
   const images = [];
   for (const directory of ['dich', 'vat']) {
     const entries = await readdir(path.join(imageRoot, directory), {
