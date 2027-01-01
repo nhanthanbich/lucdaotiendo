@@ -20,6 +20,22 @@ export function patchVoidShatterBundle(source) {
   out = replaceExactlyOnce(out, 'lang-zh-CBi7Bjci.json', 'lang-zh-74DQhhJe.json', 'lang-zh URL');
   out = replaceExactlyOnce(out, 'lang-zh-Hant-BiZ9yrUB.json', 'lang-zh-Hant-QzymK1Y-.json', 'lang-zh-Hant URL');
 
+  // Allow built-in core modules (__tuTienCoreModIds) to register core item IDs without a mod-id prefix.
+  out = replaceExactlyOnce(
+    out,
+    'else if(!C.startsWith(`${O}.${p.id}_`))b(h("id mới phải dạng {prefix}.{mod}_<tên>",{prefix:O,mod:p.id}),C,w);',
+    'else if(!(globalThis.__tuTienCoreModIds||[]).includes(p.id)&&!C.startsWith(`${O}.${p.id}_`))b(h("id mới phải dạng {prefix}.{mod}_<tên>",{prefix:O,mod:p.id}),C,w);',
+    'core mod content ID prefix exemption',
+  );
+
+  // Allow assets.set() to accept built-in core module asset paths (/assets/core-mods/ and /assets/core-graphics/).
+  out = replaceExactlyOnce(
+    out,
+    'const uua=/^(data:|blob:|https:|\\/mods\\/|\\/img\\/)/;',
+    'const uua=/^(data:|blob:|https:|\\/mods\\/|\\/img\\/|\\/assets\\/core-(?:mods|graphics)\\/)/;',
+    'assets.set core-mods URL allowlist',
+  );
+
   // Allow pha_toai_hu_khong ending even when immortal dev flag is enabled.
   out = replaceExactlyOnce(
     out,

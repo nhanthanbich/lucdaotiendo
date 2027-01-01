@@ -110,6 +110,11 @@ test('Bundle replaces breakthrough with Phá toái hư không at max realm and r
   assert.ok(bundle.includes('v("void_shatter",h("Phá toái hư không")'));
   assert.ok(bundle.includes('j.action==="dotPha"?i.state.run&&i.state.run.nhanVat.canhGioi>=ke?i.triggerVoidShatterEnding()'));
   assert.ok(bundle.includes('case"pha_toai_hu_khong":return{verdict:h("Phá toái hư không"),kind:"ascended",tone:"gold"}'));
+  assert.ok(bundle.includes('!(globalThis.__tuTienCoreModIds||[]).includes(p.id)&&!C.startsWith(`${O}.${p.id}_`)'));
+  assert.ok(bundle.includes('/assets\\/core-(?:mods|graphics)\\/'));
+  const content = JSON.parse(readFileSync(path.join(root, 'assets', 'content-DqDVq01e-meridian-tuning-v1.json'), 'utf8'));
+  const tiemLong = content['/content/items/pills.yaml']?.find((item) => item.id === 'item.tiem_long_dan');
+  assert.ok(tiemLong && typeof tiemLong.goi_y === 'string' && tiemLong.goi_y.trim().length > 0);
 });
 
 test('Localized language chunks and JSON-LD metadata resolve cleanly', () => {
