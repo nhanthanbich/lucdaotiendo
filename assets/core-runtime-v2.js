@@ -1,8 +1,11 @@
-import './core-graphics/van_kiep_hoa_do_giam/main.js';
+// Register built-in modules before the game bundle discovers mods.
+import './core-graphics/van_kiep_hoa_do_giam/main.js?enemy-avatar-ready-v1';
 import './core-graphics/do_hoa_pixel/main.js';
 import './core-graphics/son_ha_do/main.js';
+import './core-mods/di_hon_hoan_xa/main.js';
 import { installCombatTechniqueRules } from './core-graphics/combat-techniques.js';
 import { installMindMethodRules } from './core-graphics/mind-methods.js';
+import { installTienLongPillRules } from './core-graphics/tiem-long-dan.js';
 import { PIXEL_SKILL_EFFECTS } from './core-graphics/do_hoa_pixel/skill-effects.js';
 
 const CORE_MODS = Object.freeze({
@@ -34,6 +37,41 @@ const CORE_MODS = Object.freeze({
     author: 'XUANPHAT',
     options: Object.freeze({}),
   }),
+  core_gameplay: Object.freeze({
+    name: 'Quy tắc đấu pháp & tâm pháp',
+    version: '1.0.0',
+    author: 'Vạn Kiếp Tu Tiên',
+    options: Object.freeze({}),
+  }),
+  di_hon_hoan_xa: Object.freeze({
+    name: 'Di Hồn Hoán Xá',
+    version: '1.3.6',
+    author: 'Stmfko',
+    options: Object.freeze({
+      cg_toi_thieu: 4,
+      hop_toi_thieu: 30,
+      lan_toi_da: 0,
+      tt_moc: 40,
+      tt_tang: 25,
+      he_so_tran: 1,
+      ti_le_lo: 3,
+      ti_le_cuu: 4,
+      nghiep: 10,
+    }),
+  }),
+});
+
+const CORE_MOD_IDS = Object.freeze(Object.keys(CORE_MODS));
+Object.defineProperty(globalThis, '__tuTienCoreModIds', {
+  value: CORE_MOD_IDS,
+  configurable: false,
+  writable: false,
+});
+
+window.tuTienMods.push({
+  id: 'core_gameplay',
+  apiVersion: 1,
+  boot() {},
 });
 
 function addPixelSkillEffects() {
@@ -92,8 +130,11 @@ function wrapEntry(entry, metadata) {
 
       if (entry.id === 'do_hoa_pixel' && phase === 'boot') {
         addPixelSkillEffects();
+      }
+      if (entry.id === 'core_gameplay' && phase === 'boot') {
         installCombatTechniqueRules(coreMod);
         installMindMethodRules(coreMod);
+        installTienLongPillRules(tt, coreMod);
       }
 
       return original.call(this, tt, coreMod, ...args);

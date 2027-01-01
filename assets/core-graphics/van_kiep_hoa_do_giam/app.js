@@ -32,12 +32,15 @@ import {
   injectUiPanelCss,
   mountHeroSelectorPanel,
 } from './lib/ui_panels.js';
+import { createEnemyAvatarLookup } from './lib/enemy_avatar_lookup.mjs';
 
 const MOD_ID = 'van_kiep_hoa_do_giam';
 const NGUOI_RE = /(?:^|\/)img\/nguoi\/([^?#]+)/i;
 const BODY_RE = /^ui\/(enemy|pet|hero|hh)_body\/([^/]+)\.webp$/;
 const REALM_TXT = ['Phàm nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư'];
 const bandOf = (age) => (age < 30 ? 'tre' : age < 60 ? 'trung' : 'lao');
+let enemyAvatarLookup;
+const enemyAvatarForName = (name) => enemyAvatarLookup?.(name) ?? null;
 // Mặt đã soi là lọt sai nhóm. Không gỡ khỏi bể (gỡ sẽ xáo mặt của mọi người); chỉ người đang trúng mặt sai mới được chọn lại
 const MAT_NAM_LOT_NU = new Set(['df_nu_3', 'df_nu_6', 'df_nu_8', 'nu2_2', 'nu2_8', 'v8_dao_co_ngan_nu', 'pham_lao_dong_nu_tre_1', 'pham_lao_dong_nu_trung_3', 'pham_tho_nu_trung_1']);
 const MAT_NU_LOT_NAM = new Set(['v10_laoto_nam_3', 'v10_tre_tu_nam_2', 'v10_tre_tu_nam_4', 'tre_nam_g4']);
@@ -932,10 +935,14 @@ export function createMod({ base = '', remoteBase = '', version = '', localHashe
           scheduleFxSync();
           if (!on('bat_anh_tao_hinh') || !R) return tree;
           return mapReactImgs(tree, (img) => {
-            const av = bodyToAvatarUrl.get(img.props?.src);
-            if (!av) return img;
+            const src = String(img.props?.src ?? '');
+            const av = bodyToAvatarUrl.get(src);
+            const name = /\/ui\/enemy_avatar\/([^/?#]+)\.webp(?:[?#].*)?$/i.exec(src)?.[1];
+            const fallback = av ? null : name && enemyAvatarForName(name);
+            const avatar = av || (fallback && asset(fallback));
+            if (!avatar) return img;
             const cls = [img.props.className || '', 'hdg-circle-av'].filter(Boolean).join(' ');
-            return R.cloneElement(img, { src: av, className: cls });
+            return R.cloneElement(img, { src: avatar, className: cls });
           });
         });
       } catch (e) { mod.log('patch TurnStrip.StripRow lỗi', e?.message); }
@@ -951,6 +958,18 @@ export function createMod({ base = '', remoteBase = '', version = '', localHashe
         injectUiPanelCss();
       }
       const asset = makeAsset(mod);
+      const enemies = tt.content?.enemies;
+      if (enemies?.size) {
+        enemyAvatarLookup = createEnemyAvatarLookup(enemies.values(), (enemy) => {
+          const keys = [
+            String(enemy?.id ?? '').replace(/^enemy\./, ''),
+            resolveEnemyArt(enemy),
+          ].filter(Boolean);
+          return keys
+            .map((key) => `ui/enemy_avatar/${key}.webp`)
+            .find((candidate) => ASSET_HASHES[candidate]) ?? null;
+        });
+      }
 
       // 3 lá cờ đổi ngôn ngữ phần hướng dẫn ở thẻ mod (màn Mods)
       try { ganCoNgonNgu(); } catch (e) { console.warn('[van_kiep_hoa_do_giam:co]', e); }

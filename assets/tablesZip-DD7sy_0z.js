@@ -1,4 +1,4 @@
-import{s as i,c as m,t as e,z as g}from"./index-C6ZGH6Jd.js";import"./react-DMydDcjN.js";const s=`Bảng dữ liệu Vạn Kiếp Tu Tiên (bản {version})
+import{s as i,c as m,t as e,z as g}from"./index-84e87770.js?core-runtime-v2";import"./react-DMydDcjN.js";const s=`Bảng dữ liệu Vạn Kiếp Tu Tiên (bản {version})
 
 Mỗi file CSV là một loại nội dung, mỗi dòng một mục. Mở bằng Excel / Google Sheets / LibreOffice.
 - Ô số, chữ ghi thẳng; danh sách ghi a|b|c; trường lồng ghi JSON.

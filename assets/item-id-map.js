@@ -727,6 +727,7 @@ window.tuTienNumericItemIds = Object.freeze({
   "12095": "item.van_vu_co_tra",
   "12096": "item.xa_dam_hoan",
   "12097": "item.xung_quan_dan",
+  "12098": "item.tiem_long_dan",
   "13001": "item.bich_dang_hoa",
   "13002": "item.canh_kim_diem",
   "13003": "item.cot_linh_lanh_hoa",

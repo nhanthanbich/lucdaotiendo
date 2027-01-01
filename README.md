@@ -1,12 +1,15 @@
-# Bản game chính đã tích hợp đồ họa
+# Bản game chính đã tích hợp mod lõi
 
-Ba gói đồ họa được nạp tự động cùng lõi game, không còn là mod bật/tắt trong Cấu hình → Mods:
+Các gói lõi được nạp tự động, không xuất hiện trong Cấu hình → Mods và không có nút bật/tắt:
 
 - Vạn Kiếp Họa Đồ Giám: ảnh NPC, nhân vật, quái và linh thú.
 - Đồ Họa Pixel: sân đấu pixel, cảnh nền theo vùng và hai mẫu nhân vật Pixel trong bộ chọn Tạo hình nhân vật.
 - Sơn Hà Đồ: tile màu cho nền bản đồ; không đổi dữ liệu bản đồ hay save.
+- Di Hồn Hoán Xá v1.3.6 (Stmfko): bí pháp đoạt xá, Tỏa Hồn Quan, lô đỉnh, trận thức hải và các luật đi kèm. Dùng mặc định của mod, không có bảng chỉnh riêng.
 
-Để tránh chồng hình, Họa Đồ Giám nạp trước Pixel và giữ các móc ảnh nhân vật/quái; Pixel dùng móc phối hợp cho hai mẫu nhân vật, đồng thời giữ các quy tắc hiệu ứng/nhịp chiêu gốc. Skill 3D của Họa Đồ Giám vẫn tắt. Sơn Hà Đồ chỉ thay URL tile nền. Tài nguyên đồ họa nằm trong `assets/core-graphics` và được nạp từ cùng máy chủ.
+Để tránh chồng hình, Họa Đồ Giám nạp trước Pixel và giữ các móc ảnh nhân vật/quái; Pixel dùng móc phối hợp cho hai mẫu nhân vật. Hiệu ứng đấu pháp vẫn dùng sprite riêng, còn luật đấu pháp và tâm pháp nằm trong mô-đun lõi gameplay, không gắn vào mod đồ họa. Skill 3D của Họa Đồ Giám vẫn tắt. Sơn Hà Đồ chỉ thay URL tile nền. Tài nguyên đồ họa nằm trong `assets/core-graphics` và được nạp từ cùng máy chủ.
+
+Không mod nào khóa Tỉ thí. Di Hồn giữ ID dữ liệu cũ để save đã dùng mod tiếp tục tương thích. Nếu bản mod Di Hồn cũ còn được cài, bản lõi sẽ nạp trước và bỏ qua bản trùng ID. Khi cập nhật bundle game, chạy `node .\scripts\patch_core_mod_runtime.mjs` để tạo bundle lõi và đồng bộ URL cache mới cho các chunk dùng chung.
 
 Trong Cấu hình lõi có một nút rất nhỏ để mở công cụ nhập ID số tối đa 5 chữ số và số lượng vật phẩm. Danh sách ID, tên và mô tả nằm trong `data/danh-sach-vat-pham.xlsx`; ID được quản lý bằng `data/item-id-registry.json` và có thể tạo lại bằng `python .\scripts\generate_item_catalog.py`. Nút ẩn chỉ là giao diện; đây không phải cơ chế bảo vệ chống chỉnh sửa dữ liệu ở phía trình duyệt.
 
@@ -28,4 +31,6 @@ Lệnh này phục vụ thư mục `live-recovery` tại http://127.0.0.1:8000/ 
 
 ## Deploy
 
-Chọn `live-recovery` làm thư mục gốc của Cloudflare Pages hoặc Vercel. Không cần build command. `index.html` tải các gói đồ họa lõi trước bundle game; `mods/index.json` chỉ liệt kê mod Phần Quyết để cài tùy chọn.
+Chọn `live-recovery` làm thư mục gốc của Cloudflare Pages hoặc Vercel. Không cần build command. `index.html` tải các mô-đun lõi trước bundle game; `mods/index.json` chỉ liệt kê mod Phần Quyết để cài tùy chọn.
+
+Bundle game hiện là tệp build sẵn. Khi thay bằng bundle mới, chạy `node .\scripts\patch_core_mod_runtime.mjs .\assets\<bundle-moi>.js`, rồi cập nhật `src` trong `index.html` sang tệp đầu ra để lõi chính thức được ẩn khỏi danh sách mod và không khóa Tỉ thí.

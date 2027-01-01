@@ -18,14 +18,14 @@ const KHOA_TOC = 'mod:do_hoa_pixel:toc_tran';
 let dhpRun = () => null;
 const LOAI = new Map(), nhipCua = (id, ai, mod) => { const l = LOAI.get(String(ai)); return l === 't' ? TL.t[id] ?? TL.t._ : l === 'p' ? (mod.options?.dap_khong !== false && TL.b[id]) || TL.p[id] || TL.p._ : null; };
 const heSo = (k, ai, mod) => (k && nhipCua(ID(k.id), ai, mod)?.[2]) || 0;
-let tocTran = 1; try { const v = Number(localStorage.getItem(KHOA_TOC)); if ([1, 2, 3].includes(v)) tocTran = v; } catch {}
+let tocTran = 1; try { const v = Number(localStorage.getItem(KHOA_TOC)); if ([1, 2, 3, 4, 5].includes(v)) tocTran = v; } catch {}
 
 class San {
   constructor(el, mod) {
     this.el = el; this.mod = mod; this.ben = {}; this.ho = {}; this.buoc = undefined; this.cho = false;
     this.cv = document.createElement('canvas'); this.cv.className = 'cdp-canvas'; this.cv.setAttribute('aria-hidden', 'true');
     TAT_CA.add(this); el.classList.add('cdp-san'); el.append(this.cv); this.nutToc();
-    this.ro = new ResizeObserver(() => this.hen()); this.ro.observe(el); this.doi = () => setTimeout(() => this.hen(), 120); addEventListener('resize', this.doi);
+    this.ro = new ResizeObserver(() => this.hen()); this.ro.observe(el); this.classObserver = new MutationObserver(() => this.hen()); this.classObserver.observe(el, { attributes: true, attributeFilter: ['class'] }); this.doi = () => setTimeout(() => this.hen(), 120); addEventListener('resize', this.doi);
     this.quay = this.quay.bind(this); this.cuoi = performance.now(); this.raf = requestAnimationFrame(this.quay);
     napPhep().then(() => { this.sanSang = true; this.hen(); }).catch((e) => mod.log('Không nạp được hình phép:', e?.message));
   }
@@ -33,8 +33,8 @@ class San {
   nutToc() {
     const o = this.oToc = document.createElement('div'); o.className = 'cdp-toc'; o.setAttribute('role', 'group'); o.setAttribute('aria-label', 'Tốc độ ra chiêu');
     const ve = () => { for (const b of o.children) { const on = Number(b.dataset.v) === tocTran; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
-    for (const v of [1, 2, 3]) {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = `×${v}`; b.title = `Tốc độ ra chiêu ×${v}, tự nhớ cho trận sau`;
+    for (const v of [1, 2, 3, 4, 5]) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = `×${v}`; b.title = `Tốc độ ra chiêu ×${v}, tự nhớ cho trận sau`; b.setAttribute('aria-label', `Tốc độ ra chiêu ×${v}`);
       b.addEventListener('click', (e) => { e.stopPropagation(); tocTran = v; try { localStorage.setItem(KHOA_TOC, String(v)); } catch {} ve(); b.blur(); }); o.append(b);
     }
     ve(); this.el.append(o);
@@ -42,15 +42,15 @@ class San {
   hen() { if (this.cho) return; this.cho = true; queueMicrotask(() => { this.cho = false; if (!this.het) try { this.xuLy(); } catch (e) { this.mod.log('Lỗi dựng cảnh:', e?.stack ?? e); } }); }
   dat(ben, el, data) { this.ben[ben] = { ...this.ben[ben], el, data }; this.hen(); }
   bo(ben) { delete this.ben[ben]; if (!this.ben.left && !this.ben.right) this.dong(); }
-  dong() { this.het = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); removeEventListener('resize', this.doi); this.cv.remove(); this.oToc.remove(); this.el.classList.remove('cdp-san'); SAN.delete(this.el); TAT_CA.delete(this); }
+  dong() { this.het = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.classObserver.disconnect(); removeEventListener('resize', this.doi); this.cv.remove(); this.oToc.remove(); this.el.classList.remove('cdp-san'); SAN.delete(this.el); TAT_CA.delete(this); }
 
   // co diem anh: so nguyen diem man hinh, sao cho tu dat len dinh san con du cho dien
   kichThuoc() {
     const R = this.el.getBoundingClientRect(), a = (this.ben.left ?? this.ben.right)?.el?.getBoundingClientRect(); if (!a || R.width < 40 || a.height < 40) return;
     // canh hien tron 320 dong nhu trang duyet va chi nam trong phan san ma bang mau de trong. z: khung co the dang bi thu phong
-    const z = this.el.offsetWidth ? R.width / this.el.offsetWidth : 1, B = (b) => this.el.querySelector(`.san-nguoi.${b} .unit-plate`)?.getBoundingClientRect(), pl = B('left'), pr = B('right');
+    const z = this.el.offsetWidth ? R.width / this.el.offsetWidth : 1, B = (b) => { const r = this.el.querySelector(`.san-nguoi.${b} .unit-plate`)?.getBoundingClientRect(); return r?.width && r.height ? r : undefined; }, pl = B('left'), pr = B('right');
     const tren = pr && pr.bottom <= a.top + 6 ? (pr.bottom - R.top) / z + 6 : 0;
-    const ke = pl && pr && pl.right <= pr.left && pl.top < a.bottom - 12 && pr.top < a.bottom - 12, x0 = ke ? (pl.right - R.left) / z + 6 : 0, x1 = ke ? (pr.left - R.left) / z - 6 : this.el.offsetWidth;
+    const ke = !this.el.classList.contains('san-khau-mo') && pl && pr && pl.right <= pr.left && pl.top < a.bottom - 12 && pr.top < a.bottom - 12, x0 = ke ? (pl.right - R.left) / z + 6 : 0, x1 = ke ? (pr.left - R.left) / z - 6 : this.el.offsetWidth;
     const day = (a.bottom - R.top) / z, cao = day - tren, rong = x1 - x0; if (cao < 40 || rong < 80) return;
     let c = Math.min(cao / 320, rong / 320), W = Math.ceil(rong / c / 2) * 2;
     if (W > 760) { W = 760; c = rong / W; }
@@ -157,11 +157,13 @@ const CSS = `
 .san-khau.cdp-san .left .cdp-them{right:auto;left:72px}
 /* nut toc do rieng cua mod, nam tren lop bam-de-bo-qua */
 .cdp-toc{position:absolute;z-index:60;translate:-50% 0;display:flex;border:1px solid rgba(240,225,190,.55);border-radius:3px;overflow:hidden;background:rgba(24,18,24,.62);pointer-events:auto}
-.cdp-toc button{all:unset;box-sizing:border-box;min-width:34px;padding:3px 7px;text-align:center;font:600 13px/1.4 var(--font-chu,inherit);color:#f3e7cc;cursor:pointer;opacity:.8;touch-action:manipulation}
+.cdp-toc button{all:unset;box-sizing:border-box;min-width:32px;min-height:32px;padding:3px 5px;text-align:center;font:600 12px/1.3 var(--font-chu,inherit);color:#f3e7cc;cursor:pointer;opacity:.8;touch-action:manipulation}
 .cdp-toc button+button{border-left:1px solid rgba(240,225,190,.3)}
 .cdp-toc button.on{background:#8c1c1c;opacity:1}
 .cdp-toc button:focus-visible{outline:2px solid #ffd75e;outline-offset:-2px}
-@media(pointer:coarse){.cdp-toc button{min-width:42px;padding:7px 8px}}
+@media(pointer:coarse){.cdp-toc button{min-width:42px;min-height:42px;padding:7px 8px}}
+/* chi an bang trang thai o man chuan bi; trong tran van hien day du */
+.san-khau-mo.cdp-san .unit-plate{display:none!important}
 /* ten chieu nam duoi nut toc do, khong bi che */
 .san-khau.cdp-san .fx-cast-ten{translate:0 34px}
 @media(pointer:coarse){.san-khau.cdp-san .fx-cast-ten{translate:0 42px}}
