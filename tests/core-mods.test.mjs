@@ -75,7 +75,7 @@ test('Phần Quyết content and rankings are registered as built-in core module
   assert.match(core, /xep_hang: Object\.freeze\(\{/);
   const rankings = await readFile(path.join(root, 'assets', 'core-mods', 'xep_hang', 'main.js'), 'utf8');
   assert.match(rankings, /const MOD_ID = 'xep_hang'/);
-  assert.match(rankings, /id: 'bang_xep_hang'/);
+  assert.match(rankings, /globalThis\.__tuTienRankings/);
   assert.match(core, /\/assets\/core-mods\/xep_hang\//);
   const phanQuyet = await readFile(
     path.join(root, 'assets', 'core-mods', 'phan_quyet', 'main.js'),
