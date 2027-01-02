@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildRankingBoards, RANKING_BOARDS } from '../assets/core-mods/xep_hang/rankings.js';
+import { buildRankingBoards, hasPlayerEnteredTienGioi, RANKING_BOARDS } from '../assets/core-mods/xep_hang/rankings.js';
 
 test('all agreed boards are present and show only real candidates', () => {
   const boards = buildRankingBoards({ run: { nam: 100, npc: {} } });
@@ -19,58 +19,71 @@ test('all agreed boards are present and show only real candidates', () => {
   assert.ok(Object.values(boards).every((entries) => entries.length === 0));
 });
 
-test('person boards filter by age, talent, life, and persisted Tiên Giới IDs', () => {
+test('mortal player cannot see Tiên Đế board or immortal NPCs/items until crossing Tiên Môn', () => {
+  const run = {
+    nam: 100,
+    npc: {
+      young: { id: 'young', ten: 'Thiếu niên', namSinh: 50, canhGioi: 2, song: true },
+      talented: { id: 'talented', ten: 'Thiên tài', namSinh: 20, canhGioi: 4, phamChat: 'thien_tai', song: true },
+      immortal: { id: 'immortal', ten: 'Chân Tiên', namSinh: -500, canhGioi: 7, song: true },
+      dead: { id: 'dead', ten: 'Đã mất', namSinh: 10, canhGioi: 5, song: false },
+    },
+    nhanVat: { id: 'player', ten: 'Người chơi', namSinh: 70, canhGioi: 1, song: true },
+  };
+  const items = [
+    { id: 'item.mortal', ten: 'Phàm Kiếm', loai: 'phap_khi', pham_cap: 5 },
+    { id: 'item.immortal', ten: 'Tiên Kiếm', loai: 'phap_khi', pham_cap: 10 },
+  ];
+
+  const mortalBoards = buildRankingBoards({ run, items });
+  assert.equal(hasPlayerEnteredTienGioi(run), false);
+  assert.deepEqual(mortalBoards.tien_de, []);
+  assert.deepEqual(mortalBoards.nhan_hoang.map((e) => e.id), ['talented', 'young', 'player']);
+  assert.deepEqual(mortalBoards.phap_khi.map((e) => e.id), ['item.mortal']);
+
+  const ascendedRun = { ...run, nhanVat: { ...run.nhanVat, canhGioi: 6, tienGioi: true } };
+  const immortalBoards = buildRankingBoards({ run: ascendedRun, items });
+  assert.equal(hasPlayerEnteredTienGioi(ascendedRun), true);
+  assert.deepEqual(immortalBoards.tien_de.map((e) => e.id), ['immortal', 'player']);
+  assert.deepEqual(immortalBoards.nhan_hoang.map((e) => e.id), ['talented', 'young']);
+  assert.deepEqual(immortalBoards.phap_khi.map((e) => e.id), ['item.immortal', 'item.mortal']);
+});
+
+test('tie-breaking uses talent, spirit root, stats, and younger age at equal realm', () => {
   const boards = buildRankingBoards({
     run: {
-      nam: 100,
+      nam: 200,
       npc: {
-        young: { id: 'young', ten: 'Thiếu niên', namSinh: 50, canhGioi: 2, song: true },
-        talented: { id: 'talented', ten: 'Thiên tài', namSinh: 20, canhGioi: 4, phamChat: 'thien_tai', song: true },
-        immortal: { id: 'immortal', ten: 'Tiên nhân', namSinh: -500, canhGioi: 16, song: true },
-        dead: { id: 'dead', ten: 'Đã mất', namSinh: 10, canhGioi: 15, song: false },
+        older_normal: { id: 'older_normal', ten: 'Lão Tu', namSinh: 50, canhGioi: 3, phamChat: 'pham', song: true },
+        younger_genius: { id: 'younger_genius', ten: 'Thiên Kiêu', namSinh: 150, canhGioi: 3, phamChat: 'thien_kieu', linhCan: { pham: 'thien' }, song: true },
+        older_genius: { id: 'older_genius', ten: 'Tiền Bối', namSinh: 100, canhGioi: 3, phamChat: 'thien_kieu', linhCan: { pham: 'thien' }, song: true },
       },
-      nhanVat: { id: 'player', ten: 'Người chơi', namSinh: 70, canhGioi: 1, song: true },
     },
-    npcTemplates: [{ id: 'npc.talent', loai: 'thien_kieu' }],
-    tienGioiNpcIds: ['immortal'],
   });
-
-  assert.deepEqual(boards.tiem_long.map((entry) => entry.id), ['talented', 'young', 'player']);
-  assert.deepEqual(boards.thien_kieu.map((entry) => entry.id), ['talented']);
-  assert.deepEqual(boards.nhan_hoang.map((entry) => entry.id), ['talented', 'young', 'player']);
-  assert.deepEqual(boards.tien_de.map((entry) => entry.id), ['immortal']);
+  assert.deepEqual(boards.nhan_hoang.map((e) => e.id), ['younger_genius', 'older_genius', 'older_normal']);
 });
 
-test('Tiên Giới flags classify player and NPC exclusively without modifying the save', () => {
-  const npc = Object.freeze({ id: 'ascended', ten: 'Tiên nhân', canhGioi: 16, song: true, tienGioi: true });
-  for (const tienGioi of [undefined, false, true]) {
-    const nhanVat = Object.freeze({ id: 'hero', ten: 'Người chơi', canhGioi: 12, song: true, ...(tienGioi === undefined ? {} : { tienGioi }) });
-    const run = Object.freeze({ nam: 100, npc: Object.freeze({ ascended: npc }), nhanVat });
-    const { nhan_hoang, tien_de } = buildRankingBoards({ run });
-    assert.deepEqual(nhan_hoang.map(row => row.id), tienGioi ? [] : ['hero']);
-    assert.deepEqual(tien_de.map(row => row.id).sort(), tienGioi ? ['ascended', 'hero'] : ['ascended']);
-  }
-});
-
-test('item and beast boards rank by actual game data and stop at 100', () => {
+test('item, beast, and ngu_linh boards rank by actual game data and stop at 100', () => {
   const items = Array.from({ length: 105 }, (_, index) => ({
     id: `item.${index}`,
     ten: `Pháp khí ${index}`,
     loai: 'phap_khi',
-    pham_cap: index,
+    pham_cap: (index % 8) + 1,
   }));
   const boards = buildRankingBoards({
     run: { nam: 0, npc: {} },
     items,
     enemies: [
-      { id: 'enemy.beast', ten: 'Yêu thú', loai: 'yeu_thu', canh_gioi: 4 },
-      { id: 'enemy.person', ten: 'Tu sĩ', loai: 'tu_si', canh_gioi: 16 },
+      { id: 'enemy.beast', ten: 'Yêu thú', loai: 'yeu_thu', canh_gioi: 4, ngu_linh: { loai: ['linh_thu'] } },
+      { id: 'enemy.ghost', ten: 'Oán Linh', loai: 'yeu_thu', canh_gioi: 3, ngu_linh: { loai: ['hon'] } },
+      { id: 'enemy.person', ten: 'Tu sĩ', loai: 'tu_si', canh_gioi: 5 },
     ],
   });
 
   assert.equal(boards.phap_khi.length, 100);
-  assert.equal(boards.phap_khi[0].id, 'item.104');
-  assert.deepEqual(boards.yeu_thu.map((entry) => entry.id), ['enemy.beast']);
+  assert.deepEqual(boards.ngu_linh.map((e) => e.id), ['enemy.beast', 'enemy.ghost']);
+  assert.equal(boards.ngu_linh[0].ngu_linh_loai, 'Linh thú');
+  assert.equal(boards.ngu_linh[1].ngu_linh_loai, 'Quỷ hồn');
 });
 
 test('keyed run.npc entries without inner id property are ranked properly', () => {

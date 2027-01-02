@@ -1,8 +1,8 @@
 export const RANKING_BOARDS = Object.freeze([
-  { id: 'thien_kieu', title: 'Thiên Kiêu' },
-  { id: 'tiem_long', title: 'Tiềm Long' },
-  { id: 'nhan_hoang', title: 'Nhân Hoàng' },
-  { id: 'tien_de', title: 'Tiên Đế' },
+  { id: 'thien_kieu', title: 'Thiên Kiêu', isCultivator: true },
+  { id: 'tiem_long', title: 'Tiềm Long', isCultivator: true },
+  { id: 'nhan_hoang', title: 'Nhân Hoàng', isCultivator: true },
+  { id: 'tien_de', title: 'Tiên Đế', isCultivator: true },
   { id: 'di_hoa', title: 'Dị Hỏa' },
   { id: 'yeu_thu', title: 'Yêu Thú' },
   { id: 'phap_khi', title: 'Pháp Khí' },
@@ -12,12 +12,49 @@ export const RANKING_BOARDS = Object.freeze([
 ]);
 
 const MAX_ENTRIES = 100;
+const MORTAL_MAX_REALM = 5;
+const MORTAL_MAX_GRADE = 8;
 const TALENT_RANKS = new Set(['thien_kieu', 'thien_tai']);
+const TALENT_SCORE = Object.freeze({
+  thien_kieu: 5,
+  thien_tai: 4,
+  kha: 3,
+  pham: 2,
+  kem: 1,
+  vo: 0,
+});
+const ROOT_SCORE = Object.freeze({
+  tien: 6,
+  hon_don: 6,
+  thien: 5,
+  bien_di: 4,
+  ngu_hanh: 3,
+  song: 2,
+  tap: 1,
+  phe: 0,
+  vo: 0,
+});
+const NGU_LINH_LABELS = Object.freeze({
+  linh_thu: 'Linh thú',
+  thu: 'Ngự thú',
+  hon: 'Quỷ hồn',
+  thi: 'Thi khôi',
+  khoi_loi: 'Khôi lỗi',
+  trung: 'Cổ trùng',
+});
 
 function valuesOf(value) {
   if (value instanceof Map) return [...value.values()];
   if (Array.isArray(value)) return value;
   if (value && typeof value === 'object') return Object.values(value);
+  return [];
+}
+
+function npcEntriesOf(npcMap) {
+  if (!npcMap) return [];
+  if (npcMap instanceof Map) return [...npcMap.entries()];
+  if (Array.isArray(npcMap)) return npcMap.map((npc, index) => [npc?.id ?? String(index), npc]);
+  if (typeof npcMap === 'object') return Object.entries(npcMap);
   return [];
 }
 
@@ -33,10 +70,35 @@ function compareText(a, b) {
   });
 }
 
+function talentScore(row) {
+  const rank = row?.phamChat ?? row?.pham_chat;
+  return TALENT_SCORE[rank] ?? (row?.isTalent ? 4 : 2);
+}
+
+function rootScore(row) {
+  const pham = row?.linhCan?.pham ?? row?.linh_can?.pham;
+  return ROOT_SCORE[pham] ?? 0;
+}
+
+function statTotal(row) {
+  const stats = row?.chiSo ?? row?.chi_so;
+  if (!stats || typeof stats !== 'object') return 0;
+  let sum = 0;
+  for (const val of Object.values(stats)) {
+    const n = Number(val);
+    if (Number.isFinite(n)) sum += n;
+  }
+  return sum;
+}
+
 function compareRealm(a, b) {
   return number(b.canhGioi ?? b.canh_gioi) - number(a.canhGioi ?? a.canh_gioi)
     || number(b.tieuCanhGioi ?? b.tieu_canh_gioi) - number(a.tieuCanhGioi ?? a.tieu_canh_gioi)
     || number(b.tuVi ?? b.tu_vi) - number(a.tuVi ?? a.tu_vi)
+    || talentScore(b) - talentScore(a)
+    || rootScore(b) - rootScore(a)
+    || statTotal(b) - statTotal(a)
+    || number(a.age, Infinity) - number(b.age, Infinity)
     || compareText(a.ten, b.ten)
     || compareText(a.id, b.id);
 }
@@ -58,12 +120,19 @@ function ageOf(npc, year) {
   return Number.isFinite(npc?.tuoi) ? Math.max(0, npc.tuoi) : Infinity;
 }
 
-function npcEntriesOf(npcMap) {
-  if (!npcMap) return [];
-  if (npcMap instanceof Map) return [...npcMap.entries()];
-  if (Array.isArray(npcMap)) return npcMap.map((npc, index) => [npc?.id ?? String(index), npc]);
-  if (typeof npcMap === 'object') return Object.entries(npcMap);
-  return [];
+function isImmortalRealm(realm) {
+  return number(realm, 0) > MORTAL_MAX_REALM;
+}
+
+export function hasPlayerEnteredTienGioi(run, tienGioiIds = new Set()) {
+  const player = run?.nhanVat;
+  if (!player) return false;
+  if (isImmortalRealm(player.canhGioi ?? player.canh_gioi)) return true;
+  if (player.tienGioi === true || tienGioiIds.has(player.id ?? 'player')) return true;
+  const tpl = run?.realmTrip?.template ?? run?.realmTrip?.templateId ?? '';
+  if (typeof tpl === 'string' && (tpl.includes('tien_vuc') || tpl.includes('tinh_tho'))) return true;
+  if (run?.modData?.hong_tran_tien?.tienVucEntered === true) return true;
+  return false;
 }
 
 function characterRows(run, npcTemplates, year, tienGioiIds) {
@@ -73,6 +142,7 @@ function characterRows(run, npcTemplates, year, tienGioiIds) {
     .map(({ key, npc }) => {
       const id = npc.id ?? key;
       const template = npcTemplates.get(npc.goc);
+      const realm = number(npc.canhGioi ?? npc.canh_gioi, 0);
       return {
         ...npc,
         age: ageOf(npc, year),
@@ -81,19 +151,21 @@ function characterRows(run, npcTemplates, year, tienGioiIds) {
         isTalent: TALENT_RANKS.has(npc.phamChat ?? npc.pham_chat)
           || TALENT_RANKS.has(template?.loai)
           || TALENT_RANKS.has(template?.pham_chat),
-        isTienGioi: tienGioiIds.has(id) || npc.tienGioi === true,
+        isTienGioi: tienGioiIds.has(id) || npc.tienGioi === true || isImmortalRealm(realm),
       };
     });
 
   const player = run?.nhanVat;
   if (player?.ten && player.song !== false) {
+    const pid = player.id ?? 'player';
+    const realm = number(player.canhGioi ?? player.canh_gioi, 0);
     rows.push({
       ...player,
-      id: player.id ?? 'player',
+      id: pid,
       age: ageOf(player, year),
       image: player.avatar ?? player.anh ?? player.hinh_anh,
-      isTalent: false,
-      isTienGioi: player.tienGioi === true || tienGioiIds.has(player.id ?? 'player'),
+      isTalent: TALENT_RANKS.has(player.phamChat ?? player.pham_chat),
+      isTienGioi: player.tienGioi === true || tienGioiIds.has(pid) || isImmortalRealm(realm),
     });
   }
   return rows;
@@ -120,12 +192,29 @@ function toEnemyRow(enemy) {
   return {
     id: enemy.id,
     ten: enemy.ten,
-    canh_gioi: enemy.canh_gioi,
-    tieu_canh_gioi: enemy.tieu_canh_gioi,
+    canh_gioi: enemy.canh_gioi ?? enemy.canhGioi ?? 0,
+    tieu_canh_gioi: enemy.tieu_canh_gioi ?? enemy.tieuCanhGioi ?? 0,
     image: enemy.image ?? enemy.anh ?? enemy.hinh_anh,
     hinh_thai: enemy.hoa_hinh || enemy.hinh_thai || enemy.tag?.includes('hoa_hinh')
       ? 'Hóa hình'
       : 'Chưa hóa hình',
+  };
+}
+
+function toNguLinhRow(enemy) {
+  const rawKinds = Array.isArray(enemy.ngu_linh?.loai)
+    ? enemy.ngu_linh.loai
+    : enemy.ngu_linh?.loai
+      ? [enemy.ngu_linh.loai]
+      : [];
+  const kindLabel = rawKinds.map((k) => NGU_LINH_LABELS[k] ?? k).filter(Boolean).join(' · ') || 'Ngự linh';
+  return {
+    id: enemy.id,
+    ten: enemy.ten,
+    canh_gioi: enemy.canh_gioi ?? enemy.canhGioi ?? 0,
+    tieu_canh_gioi: enemy.tieu_canh_gioi ?? enemy.tieuCanhGioi ?? 0,
+    image: enemy.image ?? enemy.anh ?? enemy.hinh_anh,
+    ngu_linh_loai: kindLabel,
   };
 }
 
@@ -140,18 +229,25 @@ export function buildRankingBoards({
   const year = number(run?.nam);
   const npcTemplateMap = new Map(valuesOf(npcTemplates).map((template) => [template.id, template]));
   const tienGioiIds = new Set(tienGioiNpcIds);
+  const inTienGioi = hasPlayerEnteredTienGioi(run, tienGioiIds);
   const people = characterRows(run, npcTemplateMap, year, tienGioiIds);
-  const itemRows = valuesOf(items).filter((item) => item?.id && item?.ten);
-  const enemyRows = valuesOf(enemies).filter((enemy) => enemy?.id && enemy?.ten);
-  const livingBeasts = people.filter((person) => (
+  const visiblePeople = inTienGioi ? people : people.filter((person) => !person.isTienGioi);
+
+  const itemRows = valuesOf(items).filter((item) => (
+    item?.id && item?.ten && (inTienGioi || number(item.pham_cap, 1) <= MORTAL_MAX_GRADE)
+  ));
+  const enemyRows = valuesOf(enemies).filter((enemy) => (
+    enemy?.id && enemy?.ten && (inTienGioi || !isImmortalRealm(enemy.canh_gioi))
+  ));
+  const livingBeasts = visiblePeople.filter((person) => (
     person.race || person.loai === 'yeu_thu' || person.hoa_hinh
   ));
 
   return Object.fromEntries([
-    ['thien_kieu', ranked(people.filter((person) => person.isTalent), compareRealm)],
-    ['tiem_long', ranked(people.filter((person) => person.age < 100), compareRealm)],
-    ['nhan_hoang', ranked(people.filter((person) => !person.isTienGioi), compareRealm)],
-    ['tien_de', ranked(people.filter((person) => person.isTienGioi), compareRealm)],
+    ['thien_kieu', ranked(visiblePeople.filter((person) => person.isTalent), compareRealm)],
+    ['tiem_long', ranked(visiblePeople.filter((person) => person.age < 100), compareRealm)],
+    ['nhan_hoang', ranked(visiblePeople.filter((person) => !person.isTienGioi), compareRealm)],
+    ['tien_de', inTienGioi ? ranked(people.filter((person) => person.isTienGioi), compareRealm) : []],
     ['di_hoa', ranked(itemRows.filter((item) => item.loai === 'di_hoa').map(toItemRow), compareGrade)],
     ['yeu_thu', ranked(
       [
@@ -162,7 +258,10 @@ export function buildRankingBoards({
     )],
     ['phap_khi', ranked(itemRows.filter((item) => item.loai === 'phap_khi').map(toItemRow), compareGrade)],
     ['cong_phap', ranked(itemRows.filter((item) => item.loai === 'cong_phap').map(toItemRow), compareGrade)],
-    ['ngu_linh', ranked(itemRows.filter((item) => item.loai === 'yeu_tai').map(toItemRow), compareGrade)],
+    ['ngu_linh', ranked(
+      enemyRows.filter((enemy) => enemy.ngu_linh).map(toNguLinhRow),
+      compareRealm,
+    )],
     ['tong_mon', ranked(
       valuesOf(factions).filter((faction) => faction?.id && faction?.ten),
       (a, b) => number(b.power) - number(a.power)

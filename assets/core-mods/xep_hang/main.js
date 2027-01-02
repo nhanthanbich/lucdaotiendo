@@ -1,4 +1,4 @@
-import { buildRankingBoards, RANKING_BOARDS } from './rankings.js';
+import { buildRankingBoards, hasPlayerEnteredTienGioi, RANKING_BOARDS } from './rankings.js';
 
 const MOD_ID = 'xep_hang';
 
@@ -56,6 +56,11 @@ function buildFactionRows(ctx, tt) {
   ready(tt) {
     globalThis.__tuTienRankings = {
       boards: RANKING_BOARDS,
+      isTienGioi(run) {
+        const data = run?.modData?.[MOD_ID] ?? {};
+        const tienGioiIds = new Set(Array.isArray(data.tienGioiNpcIds) ? data.tienGioiNpcIds : []);
+        return hasPlayerEnteredTienGioi(run, tienGioiIds);
+      },
       compute(ctx) {
         if (!ctx?.run) return {};
         const data = ctx.run.modData?.[MOD_ID] ?? {};
