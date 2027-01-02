@@ -1,7 +1,6 @@
 import { buildRankingBoards, RANKING_BOARDS } from './rankings.js';
 
 const MOD_ID = 'xep_hang';
-const REFRESH_INTERVAL = 10;
 
 function valuesOf(value) {
   if (value instanceof Map) return [...value.values()];
@@ -71,44 +70,15 @@ function buildFactionRows(ctx, tt) {
         });
       },
     };
-
-    let refreshPending = false;
-    const refreshRankings = () => {
-      const run = tt.state()?.run;
-      if (!run || refreshPending) return;
-      const lastYear = run.modData?.[MOD_ID]?.lastUpdatedYear;
-      if (Number.isFinite(lastYear) && run.nam - lastYear < REFRESH_INTERVAL) return;
-      refreshPending = true;
-      Promise.resolve(tt.game.modAction(MOD_ID, 'refresh_rankings', {}))
-        .catch((error) => {
-          console.error('[Bảng xếp hạng] Không thể cập nhật dữ liệu:', error);
-        })
-        .finally(() => {
-          refreshPending = false;
-        });
-    };
-    tt.subscribe(refreshRankings);
-    refreshRankings();
   },
-  boot(tt, mod) {
+  boot(_tt, mod) {
+    // Keep lightweight action for compatibility if called, without bloating save data on every tick.
     mod.addAction('refresh_rankings', (ctx, _args, h) => {
       const data = h.data() ?? {};
-      const tienGioiNpcIds = Array.isArray(data.tienGioiNpcIds)
-        ? data.tienGioiNpcIds
-        : [];
-      const snapshot = buildRankingBoards({
-        run: ctx.run,
-        items: ctx.content.items,
-        enemies: ctx.content.enemies,
-        npcTemplates: ctx.content.npc,
-        tienGioiNpcIds,
-        factions: buildFactionRows(ctx, tt),
-      });
-      h.setData({
-        ...data,
-        snapshot,
-        lastUpdatedYear: ctx.run.nam,
-      });
+      if (data.snapshot) {
+        const { snapshot: _drop, ...rest } = data;
+        h.setData(rest);
+      }
       return 'khong_tick';
     });
   },

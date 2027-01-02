@@ -72,3 +72,20 @@ test('item and beast boards rank by actual game data and stop at 100', () => {
   assert.equal(boards.phap_khi[0].id, 'item.104');
   assert.deepEqual(boards.yeu_thu.map((entry) => entry.id), ['enemy.beast']);
 });
+
+test('keyed run.npc entries without inner id property are ranked properly', () => {
+  const boards = buildRankingBoards({
+    run: {
+      nam: 100,
+      npc: {
+        npc_key_1: { ten: 'Vương Lâm', namSinh: 20, canhGioi: 3, phamChat: 'thien_kieu', song: true },
+        npc_key_2: { ten: 'Lý Mộ Uyển', namSinh: 40, canhGioi: 2, song: true },
+      },
+      nhanVat: { id: 'player', ten: 'Lục Minh', namSinh: 88, canhGioi: 0, song: true },
+    },
+  });
+
+  assert.deepEqual(boards.thien_kieu.map((entry) => entry.id), ['npc_key_1']);
+  assert.deepEqual(boards.tiem_long.map((entry) => entry.id), ['npc_key_1', 'npc_key_2', 'player']);
+  assert.deepEqual(boards.nhan_hoang.map((entry) => entry.id), ['npc_key_1', 'npc_key_2', 'player']);
+});

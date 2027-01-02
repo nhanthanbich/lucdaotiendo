@@ -58,20 +58,30 @@ function ageOf(npc, year) {
   return Number.isFinite(npc?.tuoi) ? Math.max(0, npc.tuoi) : Infinity;
 }
 
+function npcEntriesOf(npcMap) {
+  if (!npcMap) return [];
+  if (npcMap instanceof Map) return [...npcMap.entries()];
+  if (Array.isArray(npcMap)) return npcMap.map((npc, index) => [npc?.id ?? String(index), npc]);
+  if (typeof npcMap === 'object') return Object.entries(npcMap);
+  return [];
+}
+
 function characterRows(run, npcTemplates, year, tienGioiIds) {
-  const rows = valuesOf(run?.npc)
-    .filter((npc) => alive(npc) && npc?.id && npc?.ten)
-    .map((npc) => {
+  const rows = npcEntriesOf(run?.npc)
+    .map(([key, npc]) => ({ key, npc }))
+    .filter(({ key, npc }) => alive(npc) && (npc?.id || key) && npc?.ten)
+    .map(({ key, npc }) => {
+      const id = npc.id ?? key;
       const template = npcTemplates.get(npc.goc);
       return {
         ...npc,
         age: ageOf(npc, year),
-        id: npc.id,
+        id,
         image: npc.avatar ?? npc.anh ?? npc.hinh_anh,
         isTalent: TALENT_RANKS.has(npc.phamChat ?? npc.pham_chat)
           || TALENT_RANKS.has(template?.loai)
           || TALENT_RANKS.has(template?.pham_chat),
-        isTienGioi: tienGioiIds.has(npc.id) || npc.tienGioi === true,
+        isTienGioi: tienGioiIds.has(id) || npc.tienGioi === true,
       };
     });
 
